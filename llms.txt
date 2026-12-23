@@ -1,0 +1,29 @@
+# My Charisma Quiz
+
+> Free 2-minute scenario-based charisma quiz with no signup, no waitlist, and no email required. Scores Presence, Warmth, Power, and Expressiveness to identify your primary and secondary charisma animal archetypes, complete with a 4D radar chart, actionable habits, and a downloadable PNG share card.
+
+- Canonical URL: https://mycharismaquiz.com/
+- Sitemap: https://mycharismaquiz.com/sitemap.xml
+- Pricing: 100% Free (runs locally in the browser; answers are never uploaded to a server)
+
+## 4 Core Behavioral Dimensions
+
+- **Presence**: Grounded attention and deep listening during live conversations.
+- **Warmth**: Perceived goodwill, approachability, and emotional safety.
+- **Power**: Composure, decisiveness, and credible authority.
+- **Expressiveness**: Storytelling flair, humor timing, and emotional range.
+
+## 6 Charisma Styles & Animal Archetypes
+
+- [The Panther — Quiet Magnetism](https://mycharismaquiz.com/types/panther): Calm, deliberate, and quietly intense; high Presence and quiet Power. Illustrative screen/public-persona parallels: Keanu Reeves, Cillian Murphy, Cate Blanchett.
+- [The Fox — Quick-Witted Charm](https://mycharismaquiz.com/types/fox): Sharp, playful, and socially agile; wins rooms with banter, curiosity, and timing. Illustrative parallels: Ryan Reynolds, Emma Stone, Robert Downey Jr.
+- [The Lion — Commanding Authority](https://mycharismaquiz.com/types/lion): Bold, decisive, and unmistakably present; natural room-setting leadership. Illustrative parallels: Denzel Washington, Viola Davis, Idris Elba.
+- [The Golden Retriever — Radiant Warmth](https://mycharismaquiz.com/types/golden-retriever): Open, sincere, and disarmingly kind; builds rapid trust and psychological safety. Illustrative parallels: Tom Hanks, Pedro Pascal, Jennifer Garner.
+- [The Dolphin — Playful Connector](https://mycharismaquiz.com/types/dolphin): Bright, inclusive, and socially buoyant; turns groups into lively communities. Illustrative parallels: Paul Rudd, Kelly Clarkson, Graham Norton.
+- [The Peacock — Expressive Visionary](https://mycharismaquiz.com/types/peacock): Vivid, bold, and unforgettable; captivates audiences through storytelling and creative flair. Illustrative parallels: Lady Gaga, Zendaya, Lin-Manuel Miranda.
+
+## Additional Pages
+
+- [About & Methodology](https://mycharismaquiz.com/about)
+- [Privacy Policy](https://mycharismaquiz.com/privacy)
+- [Terms of Use](https://mycharismaquiz.com/terms)
