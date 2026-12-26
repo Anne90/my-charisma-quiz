@@ -21,8 +21,9 @@ A free, privacy-first, 2-minute **[charisma quiz](https://mycharismaquiz.com/)**
 ## Project Structure
 
 ```text
-├── index.html          # Main charisma quiz & instant result report
-├── types/              # 6 standalone charisma archetype guides
+├── index.html               # Main charisma quiz & instant result report
+├── charisma-style-quiz.html # Dedicated charisma style quiz & 6-style comparison matrix
+├── types/                   # 6 standalone charisma archetype guides
 ├── assets/
 │   ├── data.js         # 16 scenarios, 6 archetypes, SVG emblems & parallels
 │   ├── quiz.js         # Scoring engine, 4D radar SVG & PNG canvas exporter

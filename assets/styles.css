@@ -1307,6 +1307,48 @@ h1 {
   }
 }
 
+/* Editorial comparison matrix table (used on /charisma-style-quiz) */
+.style-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.style-matrix {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.style-matrix thead th {
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.style-matrix tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  vertical-align: top;
+}
+
+.style-matrix tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.style-matrix tbody td strong {
+  color: var(--ink);
+}
+
 @media (max-width: 640px) {
   .nav-links a:not(.nav-cta) {
     display: none;
