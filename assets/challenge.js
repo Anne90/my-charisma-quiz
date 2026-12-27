@@ -14,6 +14,8 @@ import {
   generateCid,
   decodeChallengePayload,
   buildChallengeUrl,
+  getShareSourceFromUrl,
+  buildSmsHref,
   buildInviteCopy,
   getDuoPairKey,
   getDuoChemistry,
@@ -21,7 +23,8 @@ import {
   loadImageAsset,
   drawRoundedRect,
   wrapCanvasText,
-  drawCircularEmblem
+  drawCircularEmblem,
+  downloadChallengeStoryCardPng
 } from "./challenge-codec.js";
 import { computeResult, showToast, downloadResultCardPng } from "./quiz.js";
 
@@ -56,6 +59,48 @@ function getGuessVerdict(correctCount, animalHit, hostName) {
   };
 }
 
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI"];
+
+function drawCollectorPosterFrame(ctx, w, h) {
+  // Deep botanical-charcoal top collector theater band
+  const bandGrad = ctx.createLinearGradient(0, 0, w, 460);
+  bandGrad.addColorStop(0, "#162320");
+  bandGrad.addColorStop(1, "#203933");
+  drawRoundedRect(ctx, 56, 56, w - 112, h - 112, 36);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  ctx.save();
+  drawRoundedRect(ctx, 56, 56, w - 112, h - 112, 36);
+  ctx.clip();
+  ctx.fillStyle = bandGrad;
+  ctx.fillRect(56, 56, w - 112, 468);
+  // Subtle warm gold divider under dark band
+  ctx.fillStyle = "#d5a662";
+  ctx.fillRect(56, 522, w - 112, 3);
+  ctx.restore();
+
+  // Outer card border + inner antique-gold hairline tarot border
+  drawRoundedRect(ctx, 56, 56, w - 112, h - 112, 36);
+  ctx.strokeStyle = "#d8cab5";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  drawRoundedRect(ctx, 74, 74, w - 148, h - 148, 24);
+  ctx.strokeStyle = "rgba(213, 166, 98, 0.55)";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Four celestial corner stars
+  ctx.fillStyle = "#d5a662";
+  ctx.font = "700 22px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✦", 104, 110);
+  ctx.fillText("✦", w - 104, 110);
+  ctx.fillText("✦", 104, h - 94);
+  ctx.fillText("✦", w - 104, h - 94);
+}
+
 async function downloadDuoCardPng({ hostName, hostArch, userName, userArch, duo, cid }) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -63,92 +108,87 @@ async function downloadDuoCardPng({ hostName, hostArch, userName, userArch, duo,
   const ctx = canvas.getContext("2d");
 
   const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
-  grad.addColorStop(0, "#fdfaf4");
-  grad.addColorStop(1, "#efe3d0");
+  grad.addColorStop(0, "#faf6ef");
+  grad.addColorStop(1, "#ede1ce");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  ctx.save();
-  ctx.shadowColor = "rgba(29, 34, 32, 0.08)";
-  ctx.shadowBlur = 36;
-  ctx.shadowOffsetY = 14;
-  drawRoundedRect(ctx, 64, 64, 952, 1222, 40);
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-  ctx.restore();
-
-  drawRoundedRect(ctx, 64, 64, 952, 1222, 40);
-  ctx.strokeStyle = "#e5dccd";
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  drawCollectorPosterFrame(ctx, 1080, 1350);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#a35b1c";
-  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("CHARISMA DUO CHEMISTRY", 540, 136);
+  ctx.fillStyle = "#e6be82";
+  ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("CHARISMA DUO EDITION  ·  COLLECTOR CARD", 540, 138);
 
   const [hostImg, userImg] = await Promise.all([
     loadImageAsset(ANIMAL_IMAGES[hostArch.id]),
     loadImageAsset(ANIMAL_IMAGES[userArch.id])
   ]);
 
-  // Paired medallions
-  drawCircularEmblem(ctx, hostImg, 340, 310, 232);
-  drawCircularEmblem(ctx, userImg, 740, 310, 232);
+  // Gold halo rings around both medallions
+  [335, 745].forEach((cx) => {
+    ctx.beginPath();
+    ctx.arc(cx, 294, 122, 0, Math.PI * 2);
+    ctx.strokeStyle = "#d5a662";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
 
-  // Center spark badge
+  drawCircularEmblem(ctx, hostImg, 335, 294, 232);
+  drawCircularEmblem(ctx, userImg, 745, 294, 232);
+
+  // Center gold spark seal
   ctx.beginPath();
-  ctx.arc(540, 310, 36, 0, Math.PI * 2);
-  ctx.fillStyle = "#1d2220";
+  ctx.arc(540, 294, 36, 0, Math.PI * 2);
+  ctx.fillStyle = "#e6be82";
   ctx.fill();
-  ctx.fillStyle = "#f3c677";
+  ctx.fillStyle = "#162320";
   ctx.font = "700 34px Georgia, serif";
-  ctx.fillText("✦", 540, 322);
+  ctx.fillText("✦", 540, 306);
 
-  // Names under medallions
   const leftName = sanitizeName(hostName) || "Friend";
   const rightName = sanitizeName(userName) || "You";
 
-  ctx.fillStyle = "#1d2220";
-  ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(leftName, 340, 466);
-  ctx.fillText(rightName, 740, 466);
+  ctx.fillStyle = "#fdfaf4";
+  ctx.font = "700 27px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(leftName, 335, 456);
+  ctx.fillText(rightName, 745, 456);
 
-  ctx.fillStyle = "#24574e";
-  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(hostArch.name, 340, 498);
-  ctx.fillText(userArch.name, 740, 498);
+  ctx.fillStyle = "#e6be82";
+  ctx.font = "600 21px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(hostArch.name, 335, 488);
+  ctx.fillText(userArch.name, 745, 488);
 
   // Chemistry pill
-  drawRoundedRect(ctx, 310, 554, 460, 54, 27);
+  drawRoundedRect(ctx, 290, 566, 500, 52, 26);
   ctx.fillStyle = "#e6f1ee";
   ctx.fill();
   ctx.fillStyle = "#24574e";
-  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`${duo.chemistry}% CHEMISTRY  •  ${duo.vibeTag.toUpperCase()}`, 540, 590);
+  ctx.font = "700 23px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${duo.chemistry}% CHEMISTRY  ·  ${duo.vibeTag.toUpperCase()}`, 540, 600);
 
   // Big Duo Title
   ctx.fillStyle = "#1d2220";
   ctx.font = '700 56px Georgia, "Palatino Linotype", serif';
-  const titleEndY = wrapCanvasText(ctx, duo.title, 540, 690, 820, 68);
+  const titleEndY = wrapCanvasText(ctx, duo.title, 540, 696, 820, 66);
 
   // Summary
   ctx.fillStyle = "#565d59";
   ctx.font = "400 26px -apple-system, BlinkMacSystemFont, sans-serif";
-  const sumEndY = wrapCanvasText(ctx, duo.summary, 540, titleEndY + 58, 780, 38);
+  const sumEndY = wrapCanvasText(ctx, duo.summary, 540, titleEndY + 56, 780, 38);
 
   // Banter quote box
   const boxY = Math.min(990, Math.max(890, sumEndY + 46));
-  drawRoundedRect(ctx, 136, boxY, 808, 152, 24);
-  ctx.fillStyle = "#fffdf9";
+  drawRoundedRect(ctx, 132, boxY, 816, 152, 22);
+  ctx.fillStyle = "#faf6ef";
   ctx.fill();
-  ctx.strokeStyle = "#ecd0ad";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#d5a662";
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.fillStyle = "#a35b1c";
   ctx.font = "700 19px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("GROUP CHAT REALITY CHECK", 540, boxY + 38);
+  ctx.fillText("✦ GROUP CHAT REALITY CHECK ✦", 540, boxY + 38);
 
   ctx.fillStyle = "#1d2220";
   ctx.font = 'italic 24px Georgia, "Palatino Linotype", serif';
@@ -157,7 +197,7 @@ async function downloadDuoCardPng({ hostName, hostArch, userName, userArch, duo,
   // Footer
   ctx.fillStyle = "#24574e";
   ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Test your friend duo at mycharismaquiz.com/challenge", 540, 1236);
+  ctx.fillText("Test your friend duo at mycharismaquiz.com/challenge", 540, 1232);
 
   const link = document.createElement("a");
   link.download = `charisma-duo-${hostArch.slug}-${userArch.slug}.png`;
@@ -197,6 +237,7 @@ function initChallengeApp() {
 
   const params = new URLSearchParams(window.location.search);
   const hostChallenge = decodeChallengePayload(params.get("d"));
+  const shareSource = getShareSourceFromUrl(window.location.search);
 
   // State
   let guessedAnimalId = null;
@@ -219,10 +260,11 @@ function initChallengeApp() {
       `Before we reveal what ${hostName} actually scored—tap the animal vibe that fits them best.`;
 
     const grid = document.getElementById("animal-guess-grid");
-    grid.innerHTML = ARCHETYPE_ORDER.map((id) => {
+    grid.innerHTML = ARCHETYPE_ORDER.map((id, idx) => {
       const a = ARCHETYPES[id];
       return `<button type="button" class="animal-guess-btn" data-id="${id}">
-        <span class="animal-guess-avatar">${renderAnimalImgHtml(id, { size: 88 })}</span>
+        <span class="tarot-numeral">${ROMAN_NUMERALS[idx] || ""}</span>
+        <span class="animal-guess-avatar">${renderAnimalImgHtml(id, { size: 96 })}</span>
         <span class="animal-guess-name">${escapeHtml(a.name)}</span>
         <span class="animal-guess-style">${escapeHtml(a.styleName)}</span>
       </button>`;
@@ -236,6 +278,8 @@ function initChallengeApp() {
         );
         trackEvent("guess_start", {
           cid: hostChallenge.cid,
+          gen: hostChallenge.gen,
+          share_channel: shareSource,
           host_archetype: hostChallenge.archetypeId,
           guessed_animal: guessedAnimalId
         });
@@ -320,6 +364,8 @@ function initChallengeApp() {
 
     trackEvent("guess_complete", {
       cid: hostChallenge.cid,
+      gen: hostChallenge.gen,
+      share_channel: shareSource,
       guess_score: correctCount,
       guess_pct: pct,
       animal_hit: animalHit,
@@ -349,14 +395,44 @@ function initChallengeApp() {
       twistBanner.innerHTML = `<strong>Plot Twist!</strong> You saw <strong>${escapeHtml(guessedArch.name)}</strong>, but ${escapeHtml(hostName)} actually scored <strong>${escapeHtml(actualArch.name)} (${escapeHtml(actualArch.styleName)})</strong>!`;
     }
 
+    const reactionBtn = document.getElementById("btn-copy-reaction");
+    if (reactionBtn) {
+      reactionBtn.textContent = `Copy my ${correctCount}/6 reaction for chat`;
+      const reactionText = animalHit
+        ? `I got ${correctCount}/6 on ${hostName}'s Charisma Vibe Check and immediately clocked them as ${actualArch.name} 😌`
+        : `Plot twist on ${hostName}'s Charisma Vibe Check — I guessed ${guessedArch.name} (${correctCount}/6) and they're actually ${actualArch.name} 👀`;
+      reactionBtn.onclick = async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(reactionText);
+            showToast("Reaction copied! Drop it back into your chat.");
+          } else {
+            window.prompt("Copy your reaction for chat:", reactionText);
+          }
+        } catch {
+          window.prompt("Copy your reaction for chat:", reactionText);
+        }
+        trackEvent("challenge_share", {
+          channel: "reaction_copy",
+          cid: hostChallenge.cid,
+          gen: hostChallenge.gen,
+          share_channel: shareSource,
+          from_invite: true
+        });
+      };
+    }
+
     const celebs = (actualArch.celebrityParallels || []).map((c) => c.name).join(" · ");
     document.getElementById("reveal-host-celebs").innerHTML =
       `<strong>${escapeHtml(hostName)}'s Energy Parallels:</strong> ${escapeHtml(celebs)} — <em>${escapeHtml(actualArch.tagline)}</em>`;
 
-    document.getElementById("reveal-cta-title").textContent =
-      `Now reveal YOUR animal & unlock your duo chemistry with ${hostName}`;
+    document.getElementById("reveal-cta-title").textContent = animalHit
+      ? `Now it's your turn — are you ${actualArch.name} too, or ${hostName}'s total opposite?`
+      : `Plot twist settled — now what's YOUR Charisma Animal next to ${hostName}?`;
+    document.getElementById("reveal-cta-desc").textContent =
+      `8 quick scenarios · 45 seconds · no signup. Unlocks your Duo Chemistry card with ${hostName}.`;
     document.getElementById("btn-start-express-from-reveal").textContent =
-      `Unlock My Duo Chemistry with ${hostName} (45s) →`;
+      `Reveal My Animal & Duo Match →`;
 
     document.getElementById("breakdown-summary").textContent =
       `See all 6 guesses (${correctCount} right · ${6 - correctCount} plot twists)`;
@@ -465,7 +541,12 @@ function initChallengeApp() {
     if (hostChallenge) {
       const duo = getDuoChemistry(hostChallenge.archetypeId, myArch.id);
       const duoPair = getDuoPairKey(hostChallenge.archetypeId, myArch.id);
-      trackEvent("duo_unlocked", { duo_pair: duoPair, cid: hostChallenge.cid });
+      trackEvent("duo_unlocked", {
+        duo_pair: duoPair,
+        cid: hostChallenge.cid,
+        gen: hostChallenge.gen,
+        share_channel: shareSource
+      });
 
       document.getElementById("duo-host-avatar").innerHTML = renderAnimalImgHtml(hostChallenge.archetypeId, { size: 112 });
       document.getElementById("duo-host-label").textContent = `${hostChallenge.name} · ${hostChallenge.archetype.animal}`;
@@ -518,8 +599,9 @@ function initChallengeApp() {
     const sharePreview = document.getElementById("express-share-preview");
     const nativeBtn = document.getElementById("btn-express-native");
     const copyBtn = document.getElementById("btn-express-copy");
+    const msgLink = document.getElementById("btn-express-messages");
     const waLink = document.getElementById("btn-express-wa");
-    const xLink = document.getElementById("btn-express-x");
+    const storyBtn = document.getElementById("btn-express-story");
     const previewLink = document.getElementById("btn-express-preview");
 
     shareDock.hidden = true;
@@ -551,35 +633,84 @@ function initChallengeApp() {
         return expPos !== -1 ? (expressAnswers[expPos] ?? 0) : 0;
       });
       const newCid = generateCid();
-      const url = buildChallengeUrl({
+      const nextGen = hostChallenge ? Math.min(5, hostChallenge.gen + 1) : 0;
+      const parentCid = hostChallenge ? hostChallenge.cid : "";
+      const payload = {
         name: enteredName,
         archetypeId: myArch.id,
         dims: expressResult.dims,
         picks,
-        cid: newCid
-      });
-      const inviteText = buildInviteCopy(enteredName, url);
+        cid: newCid,
+        gen: nextGen,
+        parentCid
+      };
+      const copyUrl = buildChallengeUrl(payload, "cp");
+      const nativeUrl = buildChallengeUrl(payload, "nat");
+      const msgUrl = buildChallengeUrl(payload, "msg");
+      const waUrl = buildChallengeUrl(payload, "wa");
+      const previewUrl = buildChallengeUrl(payload, "prev");
+      const inviteText = buildInviteCopy(enteredName, copyUrl);
       const fromInvite = Boolean(hostChallenge);
 
       trackEvent("challenge_create", {
         source_mode: "express_8",
         archetype: myArch.id,
         cid: newCid,
+        gen: nextGen,
+        parent_cid: parentCid || "none",
         from_invite: fromInvite
       });
 
       sharePreview.innerHTML = `<strong>Ready to send:</strong> ${escapeHtml(inviteText)}`;
-      waLink.href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+      if (msgLink) {
+        msgLink.href = buildSmsHref(buildInviteCopy(enteredName, msgUrl));
+        msgLink.onclick = () => {
+          trackEvent("challenge_share", {
+            channel: "messages",
+            archetype: myArch.id,
+            cid: newCid,
+            gen: nextGen,
+            parent_cid: parentCid || "none",
+            from_invite: fromInvite
+          });
+          trackEvent("share_result_link", { archetype: myArch.id, channel: "messages" });
+        };
+      }
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(buildInviteCopy(enteredName, waUrl))}`;
       waLink.onclick = () => {
-        trackEvent("challenge_share", { channel: "whatsapp", archetype: myArch.id, cid: newCid, from_invite: fromInvite });
+        trackEvent("challenge_share", {
+          channel: "whatsapp",
+          archetype: myArch.id,
+          cid: newCid,
+          gen: nextGen,
+          parent_cid: parentCid || "none",
+          from_invite: fromInvite
+        });
         trackEvent("share_result_link", { archetype: myArch.id, channel: "whatsapp" });
       };
-      xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(inviteText)}`;
-      xLink.onclick = () => {
-        trackEvent("challenge_share", { channel: "x", archetype: myArch.id, cid: newCid, from_invite: fromInvite });
-        trackEvent("share_result_link", { archetype: myArch.id, channel: "x" });
-      };
-      previewLink.href = url;
+      if (storyBtn) {
+        storyBtn.onclick = async () => {
+          await downloadChallengeStoryCardPng({
+            name: enteredName,
+            archetypeId: myArch.id,
+            cid: newCid,
+            gen: nextGen,
+            parentCid,
+            fromInvite
+          });
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(buildChallengeUrl(payload, "story"));
+              showToast("9:16 Story card saved & link copied! Paste link as a Story sticker.");
+              return;
+            }
+          } catch {
+            // ignore clipboard failure
+          }
+          showToast("9:16 Story card saved! Post it to Stories with your challenge link sticker.");
+        };
+      }
+      previewLink.href = previewUrl;
 
       const supportsNative = typeof navigator !== "undefined" && typeof navigator.share === "function";
       nativeBtn.hidden = !supportsNative;
@@ -587,10 +718,17 @@ function initChallengeApp() {
         try {
           await navigator.share({
             title: `Can you guess ${enteredName}'s Charisma Animal?`,
-            text: buildInviteCopy(enteredName, "").trim(),
-            url
+            text: buildInviteCopy(enteredName, ""),
+            url: nativeUrl
           });
-          trackEvent("challenge_share", { channel: "native", archetype: myArch.id, cid: newCid, from_invite: fromInvite });
+          trackEvent("challenge_share", {
+            channel: "native",
+            archetype: myArch.id,
+            cid: newCid,
+            gen: nextGen,
+            parent_cid: parentCid || "none",
+            from_invite: fromInvite
+          });
           trackEvent("share_result_link", { archetype: myArch.id, channel: "native" });
         } catch {
           // dismissed
@@ -601,14 +739,21 @@ function initChallengeApp() {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(inviteText);
-            showToast("Invite & link copied! Send it to your friends.");
+            showToast("Invite & link copied! Paste it in your group chat or Story.");
           } else {
             window.prompt("Copy your invite:", inviteText);
           }
         } catch {
           window.prompt("Copy your invite:", inviteText);
         }
-        trackEvent("challenge_share", { channel: "copy", archetype: myArch.id, cid: newCid, from_invite: fromInvite });
+        trackEvent("challenge_share", {
+          channel: "copy",
+          archetype: myArch.id,
+          cid: newCid,
+          gen: nextGen,
+          parent_cid: parentCid || "none",
+          from_invite: fromInvite
+        });
         trackEvent("share_result_link", { archetype: myArch.id, channel: "copy" });
       };
 
@@ -649,6 +794,9 @@ function initChallengeApp() {
   if (hostChallenge) {
     trackEvent("challenge_open", {
       cid: hostChallenge.cid,
+      gen: hostChallenge.gen,
+      parent_cid: hostChallenge.parentCid || "none",
+      share_channel: shareSource,
       host_archetype: hostChallenge.archetypeId
     });
     startGuessAnimalStep();

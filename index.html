@@ -221,8 +221,15 @@
               <div class="challenge-panel-head">
                 <span class="challenge-panel-kicker">✦ 30-Second Friend Challenge</span>
               </div>
-              <h3 id="challenge-panel-title" class="challenge-panel-title">Do your friends see your real charisma style too?</h3>
-              <p class="challenge-panel-desc">Enter your first name to create a spoiler-free 6-question vibe check—friends guess your style first, then unlock your duo chemistry.</p>
+              <h3 id="challenge-panel-title" class="challenge-panel-title">Think your friends actually see you this way?</h3>
+              <p class="challenge-panel-desc">Enter your first name for a spoiler-free vibe check—friends blind-guess your animal &amp; 6 awkward-moment moves, then unlock your duo chemistry.</p>
+              <div class="challenge-mini-preview" aria-label="What your friends experience">
+                <span class="mini-step"><strong>1.</strong> Blind-guess your animal</span>
+                <span class="mini-arrow" aria-hidden="true">→</span>
+                <span class="mini-step"><strong>2.</strong> Predict 6 moves</span>
+                <span class="mini-arrow" aria-hidden="true">→</span>
+                <span class="mini-step"><strong>3.</strong> Plot twist + Duo card</span>
+              </div>
               <form id="challenge-create-form" class="challenge-form-row">
                 <input id="challenge-name-input" class="challenge-name-input" type="text" maxlength="20" placeholder="Your first name (e.g. Alex)" aria-label="Your first name for your friend challenge link" autocomplete="given-name">
                 <button id="btn-create-challenge" type="submit" class="btn-primary">Make Friends Guess My Style →</button>
@@ -232,9 +239,10 @@
                 <div class="challenge-share-btns">
                   <button id="btn-share-native" type="button" class="btn-share-chip is-primary" hidden>Share Invite…</button>
                   <button id="btn-copy-challenge" type="button" class="btn-share-chip is-primary">Copy Invite &amp; Link</button>
+                  <a id="btn-share-messages" class="btn-share-chip" href="#">Messages</a>
                   <a id="btn-share-whatsapp" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                  <a id="btn-share-x" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">Post on X</a>
-                  <a id="btn-preview-challenge" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview Challenge</a>
+                  <button id="btn-share-story" type="button" class="btn-share-chip">Story Card (9:16)</button>
+                  <a id="btn-preview-challenge" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview</a>
                 </div>
               </div>
             </div>
@@ -312,8 +320,8 @@
         </div>
 
         <figure class="sample-preview-box">
-          <img src="/assets/sample-result.png" width="1200" height="680" alt="Sample My Charisma Quiz report showing The Panther Quiet Magnetism archetype, 4-dimension radar chart, and score breakdown" loading="lazy">
-          <figcaption class="sample-caption">Sample instant result report unlocked after Question 16 — includes your primary &amp; secondary animal archetype, 4D radar chart, and downloadable PNG share card.</figcaption>
+          <img src="/assets/sample-result.svg" width="1200" height="680" alt="Sample My Charisma Quiz report showing The Panther Quiet Magnetism vintage emblem, Energy Parallels, 4-dimension radar chart, and score breakdown" loading="lazy">
+          <figcaption class="sample-caption">Sample instant result report unlocked after Question 16 — includes your primary &amp; secondary animal archetype, 4D radar chart, friend vibe challenge, and downloadable PNG share card.</figcaption>
         </figure>
       </div>
     </section>

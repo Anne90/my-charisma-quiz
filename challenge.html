@@ -28,7 +28,7 @@
   <meta name="twitter:image" content="https://mycharismaquiz.com/assets/og-image.png">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
-<body>
+<body class="challenge-page">
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
@@ -50,9 +50,10 @@
         <!-- VIEW 1: Step 0 — Blind Guess Host's Animal -->
         <section id="view-guess-animal" class="challenge-card challenge-view" hidden>
           <div class="challenge-card-head">
-            <span class="pill pill-accent">✦ 30-Second Friend Vibe Check</span>
+            <div class="sealed-crest" aria-hidden="true">?</div>
+            <span class="pill pill-accent">✦ Sealed Vibe Check · 30 Seconds</span>
             <h1 id="guess-animal-title">Can you guess your friend's Charisma Animal?</h1>
-            <p id="guess-animal-sub">Before we reveal the real answer—pick which of the 6 charisma archetypes matches them best.</p>
+            <p id="guess-animal-sub">Before we break the seal—pick which of the 6 collector archetypes matches their real-life energy.</p>
           </div>
           <div id="animal-guess-grid" class="animal-guess-grid"></div>
         </section>
@@ -105,13 +106,18 @@
 
           <div id="twist-verdict-banner" class="twist-verdict-banner"></div>
 
-          <div id="reveal-host-celebs" class="secondary-note" style="margin-bottom: 18px;"></div>
+          <div class="reveal-reaction-row">
+            <button id="btn-copy-reaction" type="button" class="btn-reaction-chip">Copy my reaction for chat</button>
+          </div>
 
           <div class="guess-cta-hero">
-            <h3 id="reveal-cta-title">Now reveal YOUR animal &amp; unlock your duo chemistry</h3>
-            <p id="reveal-cta-desc">Answer 8 fast scenarios (~45 seconds, no signup) to see your charisma style, unlock your duo chemistry card, and challenge them back.</p>
-            <button id="btn-start-express-from-reveal" type="button" class="btn-gold-cta">Unlock Our Duo Chemistry (45s) →</button>
+            <span class="guess-cta-kicker">YOUR TURN · 45 SECONDS</span>
+            <h3 id="reveal-cta-title">Now it's your turn — what's YOUR Charisma Animal?</h3>
+            <p id="reveal-cta-desc">8 quick scenarios · 45 seconds · no signup. Unlocks your Duo Chemistry card and lets you challenge them back.</p>
+            <button id="btn-start-express-from-reveal" type="button" class="btn-gold-cta">Reveal My Animal &amp; Duo Match →</button>
           </div>
+
+          <div id="reveal-host-celebs" class="secondary-note" style="margin-top: 18px; margin-bottom: 6px;"></div>
 
           <details class="breakdown-wrap">
             <summary id="breakdown-summary">See all 6 scenario guesses (where you nailed it vs. plot twists)</summary>
@@ -187,9 +193,10 @@
               <div class="challenge-share-btns">
                 <button id="btn-express-native" type="button" class="btn-share-chip is-primary" hidden>Share Invite…</button>
                 <button id="btn-express-copy" type="button" class="btn-share-chip is-primary">Copy Invite &amp; Link</button>
+                <a id="btn-express-messages" class="btn-share-chip" href="#">Messages</a>
                 <a id="btn-express-wa" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                <a id="btn-express-x" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">Post on X</a>
-                <a id="btn-express-preview" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview Challenge</a>
+                <button id="btn-express-story" type="button" class="btn-share-chip">Story Card (9:16)</button>
+                <a id="btn-express-preview" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview</a>
               </div>
             </div>
           </div>

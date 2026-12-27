@@ -3,24 +3,44 @@ export const DIMENSIONS = [
     key: "presence",
     label: "Presence",
     shortLabel: "Presence",
+    glyph: "◉",
+    hint: "Grounded calm & undivided focus",
+    color: "#1e5b52",
+    colorEnd: "#3d8f82",
+    softBg: "#e9f4f1",
     description: "How deeply you stay grounded in the moment and make others feel genuinely heard."
   },
   {
     key: "warmth",
     label: "Warmth",
     shortLabel: "Warmth",
+    glyph: "☀",
+    hint: "Approachable safety & goodwill",
+    color: "#c5742c",
+    colorEnd: "#e8ac54",
+    softBg: "#fbf0e1",
     description: "How effortlessly you radiate safety, openness, and approachable goodwill."
   },
   {
     key: "power",
     label: "Power",
     shortLabel: "Power",
+    glyph: "◆",
+    hint: "Social authority & conviction",
+    color: "#2b3e52",
+    colorEnd: "#577490",
+    softBg: "#ebf0f5",
     description: "How strongly you project composure, conviction, and quiet or bold authority."
   },
   {
     key: "expressiveness",
     label: "Expressiveness",
-    shortLabel: "Expressive",
+    shortLabel: "Expressiveness",
+    glyph: "✦",
+    hint: "Storytelling flair, wit & energy",
+    color: "#9b3d52",
+    colorEnd: "#d26f6c",
+    softBg: "#faecee",
     description: "How vividly you spark energy through wit, storytelling, and emotional range."
   }
 ];

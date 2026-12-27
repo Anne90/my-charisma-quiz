@@ -13,13 +13,15 @@ import {
   sanitizeName,
   generateCid,
   buildChallengeUrl,
+  buildSmsHref,
   buildInviteCopy,
   getDuoChemistry,
   renderAnimalImgHtml,
   loadImageAsset,
   drawRoundedRect,
   wrapCanvasText,
-  drawCircularEmblem
+  drawCircularEmblem,
+  downloadChallengeStoryCardPng
 } from "./challenge-codec.js";
 
 const STORAGE_KEY = "mcq_latest_result_v1";
@@ -58,8 +60,10 @@ export function computeResult(answers, questionList = QUESTIONS) {
   const dims = {};
   DIMENSIONS.forEach(({ key }) => {
     const span = Math.max(1, maxDims[key] - minDims[key]);
-    const normalized = (rawDims[key] - minDims[key]) / span;
-    dims[key] = Math.round(clamp(32 + normalized * 66, 30, 99));
+    const rawNorm = (rawDims[key] - minDims[key]) / span;
+    // Gently stretch realistic human middle-range scores [0.16..0.84] so pillar differences stand out cleanly
+    const stretched = clamp((rawNorm - 0.16) / 0.68, 0, 1);
+    dims[key] = Math.round(clamp(28 + stretched * 69, 28, 97));
   });
 
   const maxAffinity = {};
@@ -100,41 +104,59 @@ export function computeResult(answers, questionList = QUESTIONS) {
 }
 
 export function buildRadarSvg(dims, accentColor = "#24574e") {
-  const cx = 140;
-  const cy = 140;
-  const maxR = 84;
-  // All 4 axes use consistent full dimension labels + consistent "XX / 100" value formatting
+  const cx = 160;
+  const cy = 160;
+  const maxR = 92;
+  const uid = `rad_${Math.random().toString(36).slice(2, 7)}`;
+
   const axes = [
-    { key: "presence", label: "Presence", angle: -Math.PI / 2 },
-    { key: "expressiveness", label: "Expressiveness", angle: 0 },
-    { key: "power", label: "Power", angle: Math.PI / 2 },
-    { key: "warmth", label: "Warmth", angle: Math.PI }
+    { key: "presence", label: "Presence", glyph: "◉", color: "#1e5b52", angle: -Math.PI / 2 },
+    { key: "expressiveness", label: "Expressiveness", glyph: "✦", color: "#9b3d52", angle: 0 },
+    { key: "power", label: "Power", glyph: "◆", color: "#2b3e52", angle: Math.PI / 2 },
+    { key: "warmth", label: "Warmth", glyph: "☀", color: "#c5742c", angle: Math.PI }
   ];
 
-  const rings = [0.25, 0.5, 0.75, 1]
-    .map((pct) => {
-      const pts = axes
-        .map((a) => {
-          const x = cx + Math.cos(a.angle) * maxR * pct;
-          const y = cy + Math.sin(a.angle) * maxR * pct;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        })
-        .join(" ");
-      return `<polygon points="${pts}" fill="none" stroke="#e4dccf" stroke-width="1"/>`;
+  // Identify #1 top pillar to highlight with an antique-gold halo
+  const maxVal = Math.max(...axes.map((a) => dims[a.key] || 50));
+
+  // Concentric astrolabe rings + subtle degree ticks
+  const circles = [0.25, 0.5, 0.75, 1]
+    .map((pct, i) => {
+      const r = (maxR * pct).toFixed(1);
+      const dash = i === 1 || i === 2 ? ' stroke-dasharray="3 4"' : "";
+      const stroke = i === 3 ? "#d4c3a7" : "#e5dac8";
+      const sw = i === 3 ? "1.6" : "1";
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
     })
     .join("");
+
+  // Fine compass tick marks around outer ring
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const ang = (i * Math.PI * 2) / 24;
+    const isCardinal = i % 6 === 0;
+    const r1 = maxR + (isCardinal ? 0 : 1);
+    const r2 = maxR + (isCardinal ? 7 : 4);
+    const x1 = cx + Math.cos(ang) * r1;
+    const y1 = cy + Math.sin(ang) * r1;
+    const x2 = cx + Math.cos(ang) * r2;
+    const y2 = cy + Math.sin(ang) * r2;
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isCardinal ? "#c59858" : "#d9cbb4"}" stroke-width="${isCardinal ? "1.6" : "1"}"/>`;
+  }).join("");
 
   const spokes = axes
     .map((a) => {
       const x = cx + Math.cos(a.angle) * maxR;
       const y = cy + Math.sin(a.angle) * maxR;
-      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e4dccf" stroke-width="1"/>`;
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e3d7c3" stroke-width="1.1"/>`;
     })
     .join("");
 
+  // Subtle scale markers on upper spoke (50 / 100)
+  const scaleMarks = `<text x="${cx + 5}" y="${(cy - maxR * 0.5 + 3).toFixed(1)}" font-size="8.5" font-weight="600" fill="#a89d8c">50</text>`;
+
   const dataPts = axes
     .map((a) => {
-      const pct = clamp(dims[a.key] || 50, 10, 100) / 100;
+      const pct = clamp(dims[a.key] || 50, 12, 100) / 100;
       const x = cx + Math.cos(a.angle) * maxR * pct;
       const y = cy + Math.sin(a.angle) * maxR * pct;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -143,38 +165,110 @@ export function buildRadarSvg(dims, accentColor = "#24574e") {
 
   const dots = axes
     .map((a) => {
-      const pct = clamp(dims[a.key] || 50, 10, 100) / 100;
-      const x = cx + Math.cos(a.angle) * maxR * pct;
-      const y = cy + Math.sin(a.angle) * maxR * pct;
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${accentColor}" stroke="#ffffff" stroke-width="2"/>`;
+      const val = dims[a.key] || 50;
+      const pct = clamp(val, 12, 100) / 100;
+      const x = (cx + Math.cos(a.angle) * maxR * pct).toFixed(1);
+      const y = (cy + Math.sin(a.angle) * maxR * pct).toFixed(1);
+      const isPeak = val === maxVal;
+      const halo = isPeak
+        ? `<circle cx="${x}" cy="${y}" r="10.5" fill="${a.color}" fill-opacity="0.18" stroke="#d5a662" stroke-width="1.4"/>`
+        : "";
+      return `${halo}<circle cx="${x}" cy="${y}" r="${isPeak ? "5.8" : "5"}" fill="${a.color}" stroke="#ffffff" stroke-width="2.2"/>`;
     })
     .join("");
 
   const labels = axes
     .map((a) => {
       const val = dims[a.key] || 50;
+      const isPeak = val === maxVal;
       const cos = Math.cos(a.angle);
       const sin = Math.sin(a.angle);
       if (Math.abs(cos) < 0.1) {
-        const labelY = sin < 0 ? cy - maxR - 26 : cy + maxR + 20;
-        const valY = labelY + 16;
-        return `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3330">${a.label}</text>
-        <text x="${cx}" y="${valY}" text-anchor="middle" font-size="12" font-weight="700" fill="${accentColor}">${val} / 100</text>`;
+        const labelY = sin < 0 ? cy - maxR - 30 : cy + maxR + 24;
+        const valY = labelY + 17;
+        return `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${a.color}">${a.glyph} ${a.label}</text>
+        <text x="${cx}" y="${valY}" text-anchor="middle" font-size="13" font-weight="800" fill="#1d2220">${val}<tspan font-size="10.5" font-weight="600" fill="#8b8378"> / 100${isPeak ? " ★" : ""}</tspan></text>`;
       }
-      const lx = cos > 0 ? cx + maxR + 14 : cx - maxR - 14;
+      const lx = cos > 0 ? cx + maxR + 16 : cx - maxR - 16;
       const anchor = cos > 0 ? "start" : "end";
-      return `<text x="${lx}" y="${cy - 3}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="#2d3330">${a.label}</text>
-      <text x="${lx}" y="${cy + 14}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="${accentColor}">${val} / 100</text>`;
+      return `<text x="${lx}" y="${cy - 4}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="${a.color}">${a.glyph} ${a.label}</text>
+      <text x="${lx}" y="${cy + 14}" text-anchor="${anchor}" font-size="13" font-weight="800" fill="#1d2220">${val}<tspan font-size="10.5" font-weight="600" fill="#8b8378"> / 100${isPeak ? " ★" : ""}</tspan></text>`;
     })
     .join("");
 
-  return `<svg viewBox="-86 -26 462 332" role="img" aria-label="4-dimension charisma radar chart">
-    ${rings}
+  return `<svg viewBox="-82 -26 488 372" role="img" aria-label="4-dimension charisma astrolabe radar chart">
+    <defs>
+      <radialGradient id="${uid}_dial" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fffdf9"/>
+        <stop offset="100%" stop-color="#f5ede0"/>
+      </radialGradient>
+      <linearGradient id="${uid}_fill" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e5b52" stop-opacity="0.30"/>
+        <stop offset="55%" stop-color="#c5742c" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#9b3d52" stop-opacity="0.26"/>
+      </linearGradient>
+      <linearGradient id="${uid}_stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e5b52"/>
+        <stop offset="55%" stop-color="#c5742c"/>
+        <stop offset="100%" stop-color="#9b3d52"/>
+      </linearGradient>
+      <filter id="${uid}_glow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#1d2220" flood-opacity="0.10"/>
+      </filter>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${maxR + 7}" fill="url(#${uid}_dial)" stroke="#e4d6be" stroke-width="1"/>
+    ${circles}
+    ${ticks}
     ${spokes}
-    <polygon points="${dataPts}" fill="${accentColor}" fill-opacity="0.18" stroke="${accentColor}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${scaleMarks}
+    <polygon points="${dataPts}" fill="url(#${uid}_fill)" stroke="url(#${uid}_stroke)" stroke-width="2.8" stroke-linejoin="round" filter="url(#${uid}_glow)"/>
+    <circle cx="${cx}" cy="${cy}" r="3" fill="#d5a662"/>
     ${dots}
     ${labels}
   </svg>`;
+}
+
+export function buildDimensionCardsHtml(dims) {
+  const entries = DIMENSIONS.map((dim) => ({ dim, val: dims[dim.key] ?? 50 }));
+  const maxVal = Math.max(...entries.map((e) => e.val));
+  const minVal = Math.min(...entries.map((e) => e.val));
+  let taggedTop = false;
+  let taggedGrowth = false;
+
+  return entries
+    .map(({ dim, val }) => {
+      let badgeHtml = "";
+      let cardClass = "dim-score-card";
+      if (!taggedTop && val === maxVal) {
+        taggedTop = true;
+        cardClass += " is-peak";
+        badgeHtml = `<span class="dim-role-pill is-peak">★ Top Pillar</span>`;
+      } else if (!taggedGrowth && val === minVal && maxVal - minVal >= 4) {
+        taggedGrowth = true;
+        cardClass += " is-growth";
+        badgeHtml = `<span class="dim-role-pill is-growth">↗ Growth Dial</span>`;
+      }
+
+      return `<div class="${cardClass}" style="--dim-color:${dim.color};--dim-end:${dim.colorEnd};--dim-soft:${dim.softBg};">
+        <div class="dim-score-top">
+          <div class="dim-score-title-wrap">
+            <span class="dim-glyph-dot" aria-hidden="true">${dim.glyph}</span>
+            <div>
+              <div class="dim-score-name-row">
+                <span class="dim-score-name">${dim.label}</span>
+                ${badgeHtml}
+              </div>
+              <div class="dim-score-hint">${dim.hint}</div>
+            </div>
+          </div>
+          <div class="dim-score-num"><strong>${val}</strong><span>/100</span></div>
+        </div>
+        <div class="dim-bar-track">
+          <div class="dim-bar-fill" style="width:${val}%"></div>
+        </div>
+      </div>`;
+    })
+    .join("");
 }
 
 export function showToast(message) {
@@ -209,46 +303,74 @@ export async function downloadResultCardPng(result, customName = "") {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080, 1350);
 
+  const romanIdx = ["I", "II", "III", "IV", "V", "VI"][ARCHETYPE_ORDER.indexOf(archetype.id)] || "I";
+
+  // Luxury dark forest-charcoal top collector band inside white tarot frame
   ctx.save();
-  ctx.shadowColor = "rgba(29, 34, 32, 0.08)";
-  ctx.shadowBlur = 36;
-  ctx.shadowOffsetY = 14;
-  drawRoundedRect(ctx, 64, 64, 952, 1222, 40);
+  drawRoundedRect(ctx, 56, 56, 968, 1238, 36);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
+  ctx.clip();
+  const topBand = ctx.createLinearGradient(0, 56, 1080, 490);
+  topBand.addColorStop(0, "#162320");
+  topBand.addColorStop(1, "#203933");
+  ctx.fillStyle = topBand;
+  ctx.fillRect(56, 56, 968, 436);
+  ctx.fillStyle = "#d5a662";
+  ctx.fillRect(56, 490, 968, 3);
   ctx.restore();
 
-  drawRoundedRect(ctx, 64, 64, 952, 1222, 40);
-  ctx.strokeStyle = "#e5dccd";
+  drawRoundedRect(ctx, 56, 56, 968, 1238, 36);
+  ctx.strokeStyle = "#d8cab5";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  drawRoundedRect(ctx, 74, 74, 932, 1202, 24);
+  ctx.strokeStyle = "rgba(213, 166, 98, 0.55)";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Four corner stars
+  ctx.fillStyle = "#d5a662";
+  ctx.font = "700 22px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✦", 104, 110);
+  ctx.fillText("✦", 976, 110);
+  ctx.fillText("✦", 104, 1256);
+  ctx.fillText("✦", 976, 1256);
+
+  ctx.fillStyle = "#e6be82";
+  ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  const topHeader = cleanName
+    ? `ARCHETYPE ${romanIdx}  ·  ${cleanName.toUpperCase()}'S CHARISMA STYLE`
+    : `ARCHETYPE ${romanIdx}  ·  MY CHARISMA QUIZ`;
+  ctx.fillText(topHeader, 540, 126);
+
+  // Gold halo + vintage woodcut PNG emblem
+  ctx.beginPath();
+  ctx.arc(540, 256, 116, 0, Math.PI * 2);
+  ctx.strokeStyle = "#d5a662";
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  ctx.fillStyle = "#a35b1c";
-  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.textAlign = "center";
-  const topHeader = cleanName
-    ? `${cleanName.toUpperCase()}'S CHARISMA STYLE`
-    : "MY CHARISMA QUIZ RESULT";
-  ctx.fillText(topHeader, 540, 130);
-
-  // Draw vintage woodcut PNG emblem cleanly inside circular medallion frame
   const emblemImg = await loadImageAsset(ANIMAL_IMAGES[archetype.id]);
   if (emblemImg) {
-    drawCircularEmblem(ctx, emblemImg, 540, 266, 224);
+    drawCircularEmblem(ctx, emblemImg, 540, 256, 220);
   }
 
-  ctx.fillStyle = "#1d2220";
-  ctx.font = '700 60px Georgia, "Palatino Linotype", serif';
+  ctx.fillStyle = "#fdfaf4";
+  ctx.font = '700 58px Georgia, "Palatino Linotype", serif';
   ctx.textAlign = "center";
-  ctx.fillText(archetype.name, 540, 442);
+  ctx.fillText(archetype.name, 540, 424);
 
-  ctx.fillStyle = "#24574e";
-  ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`${archetype.styleName.toUpperCase()}  •  ${result.primaryMatch}% MATCH`, 540, 486);
+  ctx.fillStyle = "#e6be82";
+  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${archetype.styleName.toUpperCase()}  ·  ${result.primaryMatch}% MATCH`, 540, 464);
 
   ctx.fillStyle = "#565d59";
   ctx.font = "400 25px -apple-system, BlinkMacSystemFont, sans-serif";
-  wrapCanvasText(ctx, archetype.tagline, 540, 538, 780, 35);
+  wrapCanvasText(ctx, archetype.tagline, 540, 544, 780, 35);
 
   ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
   const pillWidths = archetype.traits.map((t) => ctx.measureText(t).width + 42);
@@ -272,22 +394,22 @@ export async function downloadResultCardPng(result, customName = "") {
     const y = barStartY + i * 76;
     const score = result.dims[dim.key];
     ctx.textAlign = "left";
-    ctx.fillStyle = "#1d2220";
+    ctx.fillStyle = dim.color || "#1d2220";
     ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(dim.label, barX, y);
+    ctx.fillText(`${dim.glyph}  ${dim.label}`, barX, y);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#24574e";
+    ctx.fillStyle = dim.color || "#24574e";
     ctx.fillText(`${score} / 100`, barX + barW, y);
 
     drawRoundedRect(ctx, barX, y + 14, barW, 18, 9);
-    ctx.fillStyle = "#efe8dc";
+    ctx.fillStyle = dim.softBg || "#efe8dc";
     ctx.fill();
 
     const fillW = Math.max(24, (barW * score) / 100);
     const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-    barGrad.addColorStop(0, "#24574e");
-    barGrad.addColorStop(1, "#c5742c");
+    barGrad.addColorStop(0, dim.color || "#24574e");
+    barGrad.addColorStop(1, dim.colorEnd || "#c5742c");
     drawRoundedRect(ctx, barX, y + 14, fillW, 18, 9);
     ctx.fillStyle = barGrad;
     ctx.fill();
@@ -393,13 +515,7 @@ function initQuizApp() {
         .map((t) => `<span class="trait-chip">${t}</span>`)
         .join("");
       document.getElementById("friend-card-radar").innerHTML = buildRadarSvg(friendDims, friendArchetype.accent);
-      document.getElementById("friend-card-bars").innerHTML = DIMENSIONS.map((dim) => {
-        const val = friendDims[dim.key];
-        return `<div>
-          <div class="score-row-head"><span>${dim.label}</span><span>${val} / 100</span></div>
-          <div class="score-bar-track"><div class="score-bar-fill" style="width:${val}%"></div></div>
-        </div>`;
-      }).join("");
+      document.getElementById("friend-card-bars").innerHTML = buildDimensionCardsHtml(friendDims);
       const friendCelebsEl = document.getElementById("friend-card-celebs");
       if (friendCelebsEl && friendArchetype.celebrityParallels) {
         const names = friendArchetype.celebrityParallels.map((c) => c.name).join(" · ");
@@ -525,12 +641,13 @@ function initQuizApp() {
     const sharePreview = document.getElementById("challenge-share-preview");
     const nativeBtn = document.getElementById("btn-share-native");
     const copyBtn = document.getElementById("btn-copy-challenge");
+    const msgLink = document.getElementById("btn-share-messages");
     const waLink = document.getElementById("btn-share-whatsapp");
-    const xLink = document.getElementById("btn-share-x");
+    const storyBtn = document.getElementById("btn-share-story");
     const previewLink = document.getElementById("btn-preview-challenge");
 
     if (panelTitle) {
-      panelTitle.textContent = `Do your friends see you as ${primary.name} too?`;
+      panelTitle.textContent = `You got ${primary.name} — think your friends actually see you that way?`;
     }
     if (shareDock) shareDock.hidden = true;
     latestChallenge = null;
@@ -561,41 +678,87 @@ function initQuizApp() {
 
       const picks = CHALLENGE_QUESTION_INDICES.map((qIdx) => answers[qIdx] ?? 0);
       const cid = generateCid();
-      const url = buildChallengeUrl({
+      const payload = {
         name: enteredName,
         archetypeId: primary.id,
         dims: result.dims,
         picks,
-        cid
-      });
-      const inviteText = buildInviteCopy(enteredName, url);
-      latestChallenge = { name: enteredName, url, inviteText, cid };
+        cid,
+        gen: 0,
+        parentCid: ""
+      };
+      const copyUrl = buildChallengeUrl(payload, "cp");
+      const nativeUrl = buildChallengeUrl(payload, "nat");
+      const msgUrl = buildChallengeUrl(payload, "msg");
+      const waUrl = buildChallengeUrl(payload, "wa");
+      const previewUrl = buildChallengeUrl(payload, "prev");
+      const inviteText = buildInviteCopy(enteredName, copyUrl);
+      latestChallenge = { name: enteredName, url: copyUrl, inviteText, cid };
 
       trackEvent("challenge_create", {
         source_mode: "solo_16",
         archetype: primary.id,
-        cid
+        cid,
+        gen: 0,
+        parent_cid: "none",
+        from_invite: false
       });
 
       if (sharePreview) {
         sharePreview.innerHTML = `<strong>Ready to send:</strong> ${escapeHtml(inviteText)}`;
       }
+      if (msgLink) {
+        msgLink.href = buildSmsHref(buildInviteCopy(enteredName, msgUrl));
+        msgLink.onclick = () => {
+          trackEvent("challenge_share", {
+            channel: "messages",
+            archetype: primary.id,
+            cid,
+            gen: 0,
+            parent_cid: "none",
+            from_invite: false
+          });
+          trackEvent("share_result_link", { archetype: primary.id, channel: "messages" });
+        };
+      }
       if (waLink) {
-        waLink.href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+        waLink.href = `https://wa.me/?text=${encodeURIComponent(buildInviteCopy(enteredName, waUrl))}`;
         waLink.onclick = () => {
-          trackEvent("challenge_share", { channel: "whatsapp", archetype: primary.id, cid, from_invite: false });
+          trackEvent("challenge_share", {
+            channel: "whatsapp",
+            archetype: primary.id,
+            cid,
+            gen: 0,
+            parent_cid: "none",
+            from_invite: false
+          });
           trackEvent("share_result_link", { archetype: primary.id, channel: "whatsapp" });
         };
       }
-      if (xLink) {
-        xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(inviteText)}`;
-        xLink.onclick = () => {
-          trackEvent("challenge_share", { channel: "x", archetype: primary.id, cid, from_invite: false });
-          trackEvent("share_result_link", { archetype: primary.id, channel: "x" });
+      if (storyBtn) {
+        storyBtn.onclick = async () => {
+          await downloadChallengeStoryCardPng({
+            name: enteredName,
+            archetypeId: primary.id,
+            cid,
+            gen: 0,
+            parentCid: "",
+            fromInvite: false
+          });
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(buildChallengeUrl(payload, "story"));
+              showToast("9:16 Story card saved & link copied! Paste link as a Story sticker.");
+              return;
+            }
+          } catch {
+            // ignore clipboard failure
+          }
+          showToast("9:16 Story card saved! Post it to Stories with your challenge link sticker.");
         };
       }
       if (previewLink) {
-        previewLink.href = url;
+        previewLink.href = previewUrl;
       }
 
       const supportsNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -605,10 +768,17 @@ function initQuizApp() {
           try {
             await navigator.share({
               title: `Can you guess ${enteredName}'s Charisma Animal?`,
-              text: buildInviteCopy(enteredName, "").trim(),
-              url
+              text: buildInviteCopy(enteredName, ""),
+              url: nativeUrl
             });
-            trackEvent("challenge_share", { channel: "native", archetype: primary.id, cid, from_invite: false });
+            trackEvent("challenge_share", {
+              channel: "native",
+              archetype: primary.id,
+              cid,
+              gen: 0,
+              parent_cid: "none",
+              from_invite: false
+            });
             trackEvent("share_result_link", { archetype: primary.id, channel: "native" });
           } catch {
             // User dismissed native share sheet
@@ -621,14 +791,21 @@ function initQuizApp() {
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               await navigator.clipboard.writeText(inviteText);
-              showToast("Invite & challenge link copied! Send it to a friend.");
+              showToast("Invite & link copied! Paste it in your group chat or Story.");
             } else {
               window.prompt("Copy your friend challenge invite:", inviteText);
             }
           } catch {
             window.prompt("Copy your friend challenge invite:", inviteText);
           }
-          trackEvent("challenge_share", { channel: "copy", archetype: primary.id, cid, from_invite: false });
+          trackEvent("challenge_share", {
+            channel: "copy",
+            archetype: primary.id,
+            cid,
+            gen: 0,
+            parent_cid: "none",
+            from_invite: false
+          });
           trackEvent("share_result_link", { archetype: primary.id, channel: "copy" });
         };
       }
@@ -672,18 +849,7 @@ function initQuizApp() {
 
     document.getElementById("result-radar").innerHTML = buildRadarSvg(result.dims, primary.accent);
 
-    document.getElementById("result-bars").innerHTML = DIMENSIONS.map((dim) => {
-      const val = result.dims[dim.key];
-      return `<div>
-        <div class="score-row-head">
-          <span>${dim.label}</span>
-          <span>${val} / 100</span>
-        </div>
-        <div class="score-bar-track">
-          <div class="score-bar-fill" style="width:${val}%"></div>
-        </div>
-      </div>`;
-    }).join("");
+    document.getElementById("result-bars").innerHTML = buildDimensionCardsHtml(result.dims);
 
     document.getElementById("result-secondary").innerHTML =
       `<strong>Secondary Energy:</strong> ${secondary.name} (${secondary.styleName}, ${result.secondaryMatch}% match). ${primary.vibeNote}`;
