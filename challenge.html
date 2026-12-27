@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-N04GBGVQZR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-N04GBGVQZR');
+  </script>
+  <script defer src="https://www.pvuv.ai/f.js" data-site="2aqWVunD" data-api="https://in.pvuv.ai"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charisma Friend Challenge: Guess Their Style &amp; Duo Chemistry | My Charisma Quiz</title>
+  <meta name="description" content="Can you guess your friend's charisma animal in 30 seconds? Take their spoiler-free 6-question vibe check, see the plot twist, and unlock your duo chemistry.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Charisma Quiz">
+  <meta property="og:url" content="https://mycharismaquiz.com/challenge">
+  <meta property="og:title" content="Can You Guess My Charisma Animal? 👀 (30-Second Vibe Check)">
+  <meta property="og:description" content="Guess how I react in 6 awkward moments, see if you read my vibe right, and unlock our charisma duo chemistry—free, no signup.">
+  <meta property="og:image" content="https://mycharismaquiz.com/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Can You Guess My Charisma Animal? 👀">
+  <meta name="twitter:description" content="Take this 30-second vibe check and unlock our charisma duo chemistry.">
+  <meta name="twitter:image" content="https://mycharismaquiz.com/assets/og-image.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>My Charisma Quiz</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Full 16-Q Quiz</a>
+        <a href="/#charisma-styles">6 Styles</a>
+        <a class="nav-cta" href="/challenge">Create Yours</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="container">
+      <div class="challenge-stage">
+
+        <!-- VIEW 1: Step 0 — Blind Guess Host's Animal -->
+        <section id="view-guess-animal" class="challenge-card challenge-view" hidden>
+          <div class="challenge-card-head">
+            <span class="pill pill-accent">✦ 30-Second Friend Vibe Check</span>
+            <h1 id="guess-animal-title">Can you guess your friend's Charisma Animal?</h1>
+            <p id="guess-animal-sub">Before we reveal the real answer—pick which of the 6 charisma archetypes matches them best.</p>
+          </div>
+          <div id="animal-guess-grid" class="animal-guess-grid"></div>
+        </section>
+
+        <!-- VIEW 2: Step 1-6 — Guess Host's 6 Scenario Moves -->
+        <section id="view-guess-quiz" class="quiz-shell challenge-view" aria-live="polite" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <span id="guess-step-label">Guess 1 of 6</span>
+              <span id="guess-context-tag" class="quiz-dim-tag">Party Entrance</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="guess-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div id="guess-body" class="quiz-body">
+            <div id="guess-kicker" class="question-context">How well do you read them?</div>
+            <h2 id="guess-prompt" class="question-prompt"></h2>
+            <div id="guess-options" class="options-list"></div>
+          </div>
+          <div class="quiz-footer">
+            <button id="guess-back-btn" type="button" class="btn-ghost">← Back</button>
+            <span>Tap an option (or press 1–4)</span>
+          </div>
+        </section>
+
+        <!-- VIEW 3: Reveal Score + Plot-Twist Contrast + CTA to Unlock Duo -->
+        <section id="view-guess-reveal" class="challenge-card challenge-view" hidden>
+          <div class="challenge-card-head">
+            <div id="reveal-score-pill" class="reveal-score-pill">5 / 6 · 83% Match</div>
+            <h2 id="reveal-verdict-title">Inner Circle Mind Reader!</h2>
+            <p id="reveal-verdict-sub"></p>
+          </div>
+
+          <div class="twist-compare-row">
+            <div class="twist-side">
+              <span class="twist-label">You Guessed</span>
+              <div id="twist-guessed-avatar" class="twist-avatar"></div>
+              <strong id="twist-guessed-name">The Golden Retriever</strong>
+              <span id="twist-guessed-style" class="animal-guess-style">Radiant Warmth</span>
+            </div>
+            <div class="twist-vs">VS</div>
+            <div class="twist-side is-actual">
+              <span id="twist-actual-label" class="twist-label">Actually Scored</span>
+              <div id="twist-actual-avatar" class="twist-avatar"></div>
+              <strong id="twist-actual-name">The Panther</strong>
+              <span id="twist-actual-style" class="animal-guess-style">Quiet Magnetism</span>
+            </div>
+          </div>
+
+          <div id="twist-verdict-banner" class="twist-verdict-banner"></div>
+
+          <div id="reveal-host-celebs" class="secondary-note" style="margin-bottom: 18px;"></div>
+
+          <div class="guess-cta-hero">
+            <h3 id="reveal-cta-title">Now reveal YOUR animal &amp; unlock your duo chemistry</h3>
+            <p id="reveal-cta-desc">Answer 8 fast scenarios (~45 seconds, no signup) to see your charisma style, unlock your duo chemistry card, and challenge them back.</p>
+            <button id="btn-start-express-from-reveal" type="button" class="btn-gold-cta">Unlock Our Duo Chemistry (45s) →</button>
+          </div>
+
+          <details class="breakdown-wrap">
+            <summary id="breakdown-summary">See all 6 scenario guesses (where you nailed it vs. plot twists)</summary>
+            <div id="breakdown-list" class="breakdown-list"></div>
+          </details>
+        </section>
+
+        <!-- VIEW 4: Express 8-Question Quiz (~45 seconds) -->
+        <section id="view-express-quiz" class="quiz-shell challenge-view" aria-live="polite" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <span id="express-step-label">Express Question 1 of 8</span>
+              <span id="express-dim-tag" class="quiz-dim-tag">45-Second Vibe Check</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="express-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div id="express-body" class="quiz-body">
+            <div id="express-context" class="question-context">Your Turn</div>
+            <h2 id="express-prompt" class="question-prompt"></h2>
+            <div id="express-options" class="options-list"></div>
+          </div>
+          <div class="quiz-footer">
+            <button id="express-back-btn" type="button" class="btn-ghost" disabled>← Previous</button>
+            <span>Tap an option (or press 1–4)</span>
+          </div>
+        </section>
+
+        <!-- VIEW 5: Duo Chemistry + Your Result + Challenge Friends Back -->
+        <section id="view-duo-result" class="challenge-card challenge-view" hidden>
+          <div id="duo-hero-section" class="duo-hero" hidden>
+            <div class="duo-medallions">
+              <div class="duo-medallion-slot">
+                <div id="duo-host-avatar" class="duo-medallion-img"></div>
+                <span id="duo-host-label" class="duo-slot-name">Friend</span>
+              </div>
+              <span class="duo-spark" aria-hidden="true">✦</span>
+              <div class="duo-medallion-slot">
+                <div id="duo-you-avatar" class="duo-medallion-img"></div>
+                <span id="duo-you-label" class="duo-slot-name">You</span>
+              </div>
+            </div>
+            <div id="duo-kicker" class="result-kicker">97% Charisma Chemistry · Iconic Contrast Duo</div>
+            <h2 id="duo-title" class="result-title">Black Cat &amp; Golden Retriever</h2>
+            <p id="duo-summary" class="result-subtitle"></p>
+            <div id="duo-banter" class="duo-banter"></div>
+          </div>
+
+          <div class="result-banner" id="express-self-banner">
+            <div id="express-emblem" class="result-emblem"></div>
+            <div>
+              <div id="express-kicker" class="result-kicker">Your Charisma Style</div>
+              <h2 id="express-title" class="result-title"></h2>
+              <p id="express-subtitle" class="result-subtitle"></p>
+              <div id="express-traits" class="trait-chips"></div>
+              <div id="express-celeb-strip" class="result-celeb-strip"></div>
+            </div>
+          </div>
+
+          <div class="result-challenge-panel">
+            <div class="challenge-panel-head">
+              <span class="challenge-panel-kicker">✦ Pass It On</span>
+            </div>
+            <h3 id="express-challenge-title" class="challenge-panel-title">Now challenge your friends to guess YOUR style</h3>
+            <p class="challenge-panel-desc">Enter your first name to generate your own spoiler-free 30-second challenge link.</p>
+            <form id="express-challenge-form" class="challenge-form-row">
+              <input id="express-name-input" class="challenge-name-input" type="text" maxlength="20" placeholder="Your first name (e.g. Sam)" aria-label="Your first name" autocomplete="given-name">
+              <button type="submit" class="btn-primary">Create My Challenge Link →</button>
+            </form>
+            <div id="express-share-dock" class="challenge-share-dock" hidden>
+              <div id="express-share-preview" class="challenge-share-preview"></div>
+              <div class="challenge-share-btns">
+                <button id="btn-express-native" type="button" class="btn-share-chip is-primary" hidden>Share Invite…</button>
+                <button id="btn-express-copy" type="button" class="btn-share-chip is-primary">Copy Invite &amp; Link</button>
+                <a id="btn-express-wa" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a id="btn-express-x" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">Post on X</a>
+                <a id="btn-express-preview" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview Challenge</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-secondary-actions">
+            <button id="btn-download-duo-png" type="button" class="btn-secondary" hidden>Download Duo Chemistry Card (PNG)</button>
+            <button id="btn-download-express-png" type="button" class="btn-secondary">Download My Result Card (PNG)</button>
+            <a class="btn-text-link" href="/">Take Full 16-Question Deep Report →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 My Charisma Quiz (<a href="/">mycharismaquiz.com</a>) · 100% free &amp; processed locally in your browser.</span>
+        <span><a href="/">Full 16-Question Quiz</a> · <a href="/privacy">Privacy</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/challenge.js"></script>
+</body>
+</html>

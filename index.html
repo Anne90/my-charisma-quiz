@@ -140,9 +140,9 @@
       <div class="container">
         <div class="hero-header">
           <div class="eyebrow-row">
-            <span class="pill pill-accent">16 Questions · ~2 Minutes</span>
-            <span class="pill pill-teal">Free · No Email or Sign-Up</span>
-            <span class="pill">6 Animal Styles + 4D Radar</span>
+            <span class="pill pill-accent">16 Questions · ~2 Min</span>
+            <span class="pill pill-teal">Free · No Sign-Up</span>
+            <span class="pill pill-hide-mobile">6 Animal Styles + 4D Radar</span>
           </div>
           <h1>Free Charisma Quiz: Discover Your Charisma Style</h1>
           <p class="hero-sub">Answer 16 everyday scenarios in about 2 minutes (no login or email required) to see if you are a <strong>Panther, Fox, Lion, Golden Retriever, Dolphin, or Peacock</strong>—with your primary &amp; secondary charisma style, 4-dimension radar chart, and free PNG result card.</p>
@@ -213,13 +213,35 @@
                 <h2 id="result-title" class="result-title">The Panther — Quiet Magnetism</h2>
                 <p id="result-subtitle" class="result-subtitle"></p>
                 <div id="result-traits" class="trait-chips"></div>
+                <div id="result-celeb-strip" class="result-celeb-strip" hidden></div>
               </div>
             </div>
 
-            <div class="result-actions">
-              <button id="btn-download-card" type="button" class="btn-primary">Download Result Card (PNG)</button>
-              <button id="btn-copy-link" type="button" class="btn-secondary">Copy Share Link to Compare</button>
-              <button id="btn-retake-quiz" type="button" class="btn-ghost">Retake Quiz</button>
+            <div class="result-challenge-panel" id="challenge-panel">
+              <div class="challenge-panel-head">
+                <span class="challenge-panel-kicker">✦ 30-Second Friend Challenge</span>
+              </div>
+              <h3 id="challenge-panel-title" class="challenge-panel-title">Do your friends see your real charisma style too?</h3>
+              <p class="challenge-panel-desc">Enter your first name to create a spoiler-free 6-question vibe check—friends guess your style first, then unlock your duo chemistry.</p>
+              <form id="challenge-create-form" class="challenge-form-row">
+                <input id="challenge-name-input" class="challenge-name-input" type="text" maxlength="20" placeholder="Your first name (e.g. Alex)" aria-label="Your first name for your friend challenge link" autocomplete="given-name">
+                <button id="btn-create-challenge" type="submit" class="btn-primary">Make Friends Guess My Style →</button>
+              </form>
+              <div id="challenge-share-dock" class="challenge-share-dock" hidden>
+                <div id="challenge-share-preview" class="challenge-share-preview"></div>
+                <div class="challenge-share-btns">
+                  <button id="btn-share-native" type="button" class="btn-share-chip is-primary" hidden>Share Invite…</button>
+                  <button id="btn-copy-challenge" type="button" class="btn-share-chip is-primary">Copy Invite &amp; Link</button>
+                  <a id="btn-share-whatsapp" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  <a id="btn-share-x" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">Post on X</a>
+                  <a id="btn-preview-challenge" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview Challenge</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-secondary-actions">
+              <button id="btn-download-card" type="button" class="btn-secondary">Download Result Card (PNG)</button>
+              <button id="btn-retake-quiz" type="button" class="btn-text-link">Retake Quiz</button>
             </div>
 
             <div class="result-grid">
@@ -307,7 +329,7 @@
           <a class="type-card" href="/types/panther">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#edf2f1"/><path d="M18 22L22 12L29 19H35L42 12L46 22C49 27 49 36 45 43C41 49 36 52 32 52C28 52 23 49 19 43C15 36 15 27 18 22Z" fill="#222a2a"/><path d="M23 29L29 31L24 33Z" fill="#f3b64c"/><path d="M41 29L35 31L40 33Z" fill="#f3b64c"/><path d="M29 39H35L32 43Z" fill="#6f807e"/></svg>
+                <img src="/assets/animals/panther.png" alt="The Panther charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Panther</h3>
@@ -321,7 +343,7 @@
           <a class="type-card" href="/types/fox">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fdf0e6"/><path d="M16 14L27 23H37L48 14L46 33L32 50L18 33L16 14Z" fill="#cf672b"/><path d="M18 33L28 35L32 50L18 33Z" fill="#fff7f0"/><path d="M46 33L36 35L32 50L46 33Z" fill="#fff7f0"/><circle cx="25" cy="31" r="2.2" fill="#1f2421"/><circle cx="39" cy="31" r="2.2" fill="#1f2421"/><circle cx="32" cy="46" r="3" fill="#1f2421"/></svg>
+                <img src="/assets/animals/fox.png" alt="The Fox charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Fox</h3>
@@ -335,7 +357,7 @@
           <a class="type-card" href="/types/lion">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fbf2e3"/><path d="M32 9L38 14L46 13L49 20L55 25L53 33L55 41L48 46L44 53L36 52L32 56L28 52L20 53L16 46L9 41L11 33L9 25L15 20L18 13L26 14L32 9Z" fill="#a86018"/><circle cx="32" cy="34" r="15" fill="#e5ad55"/><circle cx="26" cy="31" r="2.2" fill="#231c15"/><circle cx="38" cy="31" r="2.2" fill="#231c15"/></svg>
+                <img src="/assets/animals/lion.png" alt="The Lion charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Lion</h3>
@@ -349,7 +371,7 @@
           <a class="type-card" href="/types/golden-retriever">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fcf5e4"/><path d="M18 22C13 24 11 33 14 41C16 44 20 43 21 38" fill="#c78d34"/><path d="M46 22C51 24 53 33 50 41C48 44 44 43 43 38" fill="#c78d34"/><rect x="18" y="17" width="28" height="33" rx="14" fill="#eab75e"/><circle cx="26" cy="30" r="2.3" fill="#241c14"/><circle cx="38" cy="30" r="2.3" fill="#241c14"/><ellipse cx="32" cy="38" rx="4.2" ry="3" fill="#3b2819"/></svg>
+                <img src="/assets/animals/golden-retriever.png" alt="The Golden Retriever charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Golden Retriever</h3>
@@ -363,7 +385,7 @@
           <a class="type-card" href="/types/dolphin">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f5f5"/><path d="M14 40C17 24 31 15 44 20C49 22 52 27 54 30C49 30 46 31 44 33C42 40 34 45 25 44C21 44 18 46 14 49C15 45 16 42 14 40Z" fill="#237a80"/><path d="M31 19L37 12L38 20Z" fill="#1a5e63"/><circle cx="43" cy="26" r="2" fill="#ffffff"/></svg>
+                <img src="/assets/animals/dolphin.png" alt="The Dolphin charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Dolphin</h3>
@@ -377,7 +399,7 @@
           <a class="type-card" href="/types/peacock">
             <div class="type-card-top">
               <div class="type-icon">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#eaf1fa"/><path d="M32 45L14 26C19 18 26 14 32 14C38 14 45 18 50 26L32 45Z" fill="#266473"/><circle cx="21" cy="25" r="4" fill="#e5ad42"/><circle cx="32" cy="19" r="4.2" fill="#e5ad42"/><circle cx="43" cy="25" r="4" fill="#e5ad42"/><path d="M28 46C28 38 30 33 32 31C34 33 36 38 36 46C36 50 34 52 32 52C30 52 28 50 28 46Z" fill="#214f8a"/></svg>
+                <img src="/assets/animals/peacock.png" alt="The Peacock charisma style vintage engraving emblem" width="64" height="64" loading="lazy" decoding="async">
               </div>
               <div>
                 <h3>The Peacock</h3>
@@ -487,6 +509,7 @@
           <ul class="footer-links">
             <li><a href="/">Take the Charisma Quiz</a></li>
             <li><a href="/charisma-style-quiz">Charisma Style Quiz</a></li>
+            <li><a href="/challenge">Friend Vibe Challenge</a></li>
             <li><a href="/about">About &amp; Methodology</a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
             <li><a href="/terms">Terms of Use</a></li>

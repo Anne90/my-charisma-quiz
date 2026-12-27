@@ -244,6 +244,237 @@ export const ARCHETYPE_ORDER = [
   "peacock"
 ];
 
+export const ANIMAL_IMAGES = {
+  panther: "/assets/animals/panther.png",
+  fox: "/assets/animals/fox.png",
+  lion: "/assets/animals/lion.png",
+  "golden-retriever": "/assets/animals/golden-retriever.png",
+  dolphin: "/assets/animals/dolphin.png",
+  peacock: "/assets/animals/peacock.png"
+};
+
+export const CHALLENGE_QUESTION_INDICES = [0, 1, 5, 9, 14, 15];
+export const EXPRESS_QUESTION_INDICES = [0, 1, 3, 5, 7, 9, 14, 15];
+
+export const CHALLENGE_SCENARIOS = [
+  {
+    questionIndex: 0,
+    context: "Party Entrance",
+    prompt: "{name} walks into a lively party knowing only one person—who is busy across the room. What is {name}'s first move?",
+    options: [
+      "Pause, scan the room calmly, and slip into a smaller conversation.",
+      "Walk over to the drinks and open with a playful remark to someone nearby.",
+      "Spot whoever looks unsure or alone and warmly introduce themselves first.",
+      "Step straight into the center with relaxed posture and chat up the host."
+    ]
+  },
+  {
+    questionIndex: 1,
+    context: "Interrupted in a Meeting",
+    prompt: "Midway through sharing an idea, someone cuts {name} off to push a competing point. How does {name} react?",
+    options: [
+      "Hold steady eye contact, let them finish, pause a beat, and calmly steer back.",
+      "Acknowledge their point warmly, then smoothly bridge both ideas together.",
+      "Smile, drop a sharp light quip that relaxes the room, and reframe the debate.",
+      "Speak up firmly right away to finish the full thought before debating."
+    ]
+  },
+  {
+    questionIndex: 5,
+    context: "Coffee Line Cutter",
+    prompt: "Someone brazenly cuts right in front of {name} in a long coffee line. What does {name} actually do?",
+    options: [
+      "Make calm eye contact and say firmly, 'Hey, the line starts behind me.'",
+      "Smile playfully: 'Whoa, fast-pass lane? I think I'm right ahead of you!'",
+      "Give them the benefit of the doubt—maybe it's a rough morning—and stay gentle.",
+      "Raise a calm eyebrow in total stillness until they realize it on their own."
+    ]
+  },
+  {
+    questionIndex: 9,
+    context: "5 Seconds of Awkward Silence",
+    prompt: "A sudden five-second silence drops over a group chat with new acquaintances. What does {name} do?",
+    options: [
+      "Stay completely relaxed—quiet beats never rattle {name}.",
+      "Drop an unexpected, witty question that makes everyone chuckle.",
+      "Connect two people's shared interests to restart the group flow.",
+      "Confidently steer the table into a bold opinion or lively debate."
+    ]
+  },
+  {
+    questionIndex: 14,
+    context: "Blanked on a Name",
+    prompt: "{name} forgets someone's name right as they are about to introduce them. How does {name} save it?",
+    options: [
+      "Laugh it off smoothly: 'My brain hit a speed bump—save me with your name!'",
+      "Own it with zero fluster: 'I'm blanking for a second—remind me?'",
+      "Apologize warmly and immediately mention something memorable they shared.",
+      "Turn it into a playful mini-moment that gets all three smiling right away."
+    ]
+  },
+  {
+    questionIndex: 15,
+    context: "The 10-Minute Aura",
+    prompt: "After just ten minutes with {name}, what feeling do people secretly walk away with?",
+    options: [
+      "'They were completely present with me—and strangely captivating.'",
+      "'That was effortless and hilarious—I want to talk to them again.'",
+      "'I felt instantly safe, liked, and genuinely welcome.'",
+      "'Undeniable presence—you feel their energy the second they walk in.'"
+    ]
+  }
+];
+
+export const DUO_CHEMISTRY = {
+  "golden-retriever__panther": {
+    title: "Black Cat & Golden Retriever",
+    chemistry: 97,
+    vibeTag: "Iconic Contrast Duo",
+    summary: "The internet's favorite energy pairing for a reason: quiet velvet composure meets radiant sunlit warmth. One brings grounded mystery while the other makes everyone in the room feel instantly loved.",
+    banter: "One of you says three calm words all night; the other makes four new best friends in the bathroom line."
+  },
+  "fox__panther": {
+    title: "The Ocean's Eleven Duo",
+    chemistry: 95,
+    vibeTag: "Sharp & Unflappable",
+    summary: "Unhurried observation paired with razor-sharp comedic timing. You two read every social dynamic ten seconds before anyone else notices.",
+    banter: "Your silent across-the-room eye contact basically counts as a private group chat."
+  },
+  "lion__panther": {
+    title: "The Power Boardroom",
+    chemistry: 93,
+    vibeTag: "High-Gravity Alliance",
+    summary: "Quiet composure backed by unmistakable authority. Neither of you wastes words or chases validation—rooms simply adjust to your pace.",
+    banter: "Strangers genuinely assume you two run whatever venue you just walked into."
+  },
+  "dolphin__panther": {
+    title: "Deep Waters & Bright Waves",
+    chemistry: 92,
+    vibeTag: "Depth Meets Spark",
+    summary: "Playful group glue paired with magnetic stillness. One pulls strangers effortlessly into the orbit; the other turns casual chats into unforgettable depth.",
+    banter: "Dolphin books the plans; Panther makes the 1 a.m. conversation legendary."
+  },
+  "panther__peacock": {
+    title: "Midnight Velvet & Spotlight",
+    chemistry: 91,
+    vibeTag: "Cinema-Grade Contrast",
+    summary: "Fearless theatrical flair framed by calm, deliberate poise. Together you hold both ends of the charisma spectrum without ever competing for the same lane.",
+    banter: "Peacock brings the plot twist; Panther delivers the deadpan one-liner that seals it."
+  },
+  "panther__panther": {
+    title: "Double Velvet Gravity",
+    chemistry: 90,
+    vibeTag: "Unspoken Wavelength",
+    summary: "Two deeply observant minds who never need forced small talk. Comfortable silences feel electric rather than awkward when you two hang out.",
+    banter: "You can sit together for twenty minutes, exchange two sentences, and call it a 10/10 hangout."
+  },
+  "fox__golden-retriever": {
+    title: "Chaotic Good Besties",
+    chemistry: 96,
+    vibeTag: "Wit Wrapped in Heart",
+    summary: "Quick-witted banter softened by disarming kindness. One keeps the table laughing with clever timing while the other makes sure nobody ever feels left out.",
+    banter: "Fox starts the playful trouble; Golden Retriever gets you both forgiven in three seconds."
+  },
+  "fox__lion": {
+    title: "The Strategist & The Boss",
+    chemistry: 94,
+    vibeTag: "Unstoppable Pitch Team",
+    summary: "Agile improvisation meets decisive conviction. You navigate awkward rooms, big goals, and tough crowds with effortless swagger.",
+    banter: "Lion sets the bold direction; Fox charms everyone into thinking it was their idea."
+  },
+  "dolphin__fox": {
+    title: "Life of the After-Party",
+    chemistry: 95,
+    vibeTag: "Electric Social Spark",
+    summary: "Rapid-fire banter meets buoyant group energy. Drop you two into the stiffest mixer on earth and people will still be quoting the night next month.",
+    banter: "Warning: putting you two at the same dinner table guarantees nobody goes home before midnight."
+  },
+  "fox__peacock": {
+    title: "The Headline Stealers",
+    chemistry: 93,
+    vibeTag: "Podcast-Ready Banter",
+    summary: "Clever comedic timing meets vivid theatrical storytelling. You riff off each other so naturally that strangers assume you've been a comedy duo for years.",
+    banter: "You don't just tell a story—you accidentally turn Tuesday lunch into a live show."
+  },
+  "fox__fox": {
+    title: "Unfiltered Banter Club",
+    chemistry: 91,
+    vibeTag: "Double Quick-Wit",
+    summary: "Two agile minds finishing each other's jokes at 2x speed. Conversations ping-pong so fast that onlookers struggle to keep up—and love watching.",
+    banter: "90% sarcasm, 10% surprisingly deep life advice at 11 p.m."
+  },
+  "golden-retriever__lion": {
+    title: "Heart & Backbone",
+    chemistry: 96,
+    vibeTag: "Warmth Meets Strength",
+    summary: "Decisive leadership balanced by radiant empathy. One holds clear boundaries when stakes rise; the other builds instant psychological safety everywhere you go.",
+    banter: "Lion sends the food back politely; Golden Retriever tips 30% and compliments the chef."
+  },
+  "dolphin__lion": {
+    title: "The Rally Captains",
+    chemistry: 93,
+    vibeTag: "Momentum Builders",
+    summary: "Commanding clarity powered by infectious group warmth. Together you turn hesitant strangers into an energized team in minutes.",
+    banter: "Lion gives the speech; Dolphin makes sure every single person feels like the MVP."
+  },
+  "lion__peacock": {
+    title: "Main Character Energy",
+    chemistry: 92,
+    vibeTag: "Unmistakable Presence",
+    summary: "Bold authority paired with fearless creative flair. Subtlety is strictly optional when you two team up—and rooms naturally rally around your conviction.",
+    banter: "Two people who have never once blended into the wallpaper—and never plan to."
+  },
+  "lion__lion": {
+    title: "Two Crowns, One Room",
+    chemistry: 89,
+    vibeTag: "Mutual Respect Powerhouse",
+    summary: "Zero hedging, zero passive aggression, pure direct honesty. Once you respect each other's lane, you become the most decisive duo in any building.",
+    banter: "Decisions get made in 45 seconds flat—mostly because neither of you tolerates endless circles."
+  },
+  "dolphin__golden-retriever": {
+    title: "Pure Sunshine Committee",
+    chemistry: 97,
+    vibeTag: "Instant Comfort Zone",
+    summary: "Disarming sincerity paired with effortless social inclusivity. Anyone sitting between you two feels like an old friend within ten minutes.",
+    banter: "You two could accidentally start a thriving community waiting in line at the DMV."
+  },
+  "golden-retriever__peacock": {
+    title: "Warmth Meets Wonder",
+    chemistry: 94,
+    vibeTag: "Heartfelt Spectacle",
+    summary: "Genuine hospitality framing unforgettable originality. Peacock dazzles the room with vivid stories while Golden Retriever anchors the vibe in pure warmth.",
+    banter: "Peacock brings the bold outfit and wild tale; Golden Retriever is the #1 hype person."
+  },
+  "golden-retriever__golden-retriever": {
+    title: "Infinite Warmth Loop",
+    chemistry: 94,
+    vibeTag: "Zero-Ego Safe Space",
+    summary: "Unmatched loyalty, kindness, and mutual hyping. You remember each other's tiny details and celebrate every win like it's a national holiday.",
+    banter: "Most likely to spend five full minutes insisting the other person pick the restaurant."
+  },
+  "dolphin__peacock": {
+    title: "The Viral Showrunners",
+    chemistry: 95,
+    vibeTag: "Unforgettable Group Energy",
+    summary: "Inclusive talk-show host charm meets bold stage-ready storytelling. Every gathering you touch upgrades from 'casual hangout' to core memory.",
+    banter: "If you two host a party, everyone clears their calendar before checking the address."
+  },
+  "dolphin__dolphin": {
+    title: "Non-Stop Group Catalyst",
+    chemistry: 92,
+    vibeTag: "Buoyant Connectors",
+    summary: "Twice the sparkle, twice the introductions. You turn awkward corners into lively circles and somehow know someone at every table.",
+    banter: "You walked in knowing two people and left with four group chats and a weekend trip."
+  },
+  "peacock__peacock": {
+    title: "Double Spotlight Spectacle",
+    chemistry: 90,
+    vibeTag: "Bold Creative Sparks",
+    summary: "Two vivid storytellers who amplify each other's originality instead of playing it small. Boring conversations are physically impossible around you.",
+    banter: "Your casual coffee catch-up has better pacing and drama than most streaming series."
+  }
+};
+
 export const ANIMAL_SVGS = {
   panther: `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
     <circle cx="32" cy="32" r="30" fill="#edf2f1"/>

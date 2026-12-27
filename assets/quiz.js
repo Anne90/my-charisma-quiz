@@ -2,28 +2,33 @@ import {
   DIMENSIONS,
   ARCHETYPES,
   ARCHETYPE_ORDER,
-  ANIMAL_SVGS,
+  ANIMAL_IMAGES,
   CELEBRITY_DISCLAIMER,
+  CHALLENGE_QUESTION_INDICES,
   QUESTIONS
 } from "./data.js";
+import {
+  trackEvent,
+  escapeHtml,
+  sanitizeName,
+  generateCid,
+  buildChallengeUrl,
+  buildInviteCopy,
+  getDuoChemistry,
+  renderAnimalImgHtml,
+  loadImageAsset,
+  drawRoundedRect,
+  wrapCanvasText,
+  drawCircularEmblem
+} from "./challenge-codec.js";
 
 const STORAGE_KEY = "mcq_latest_result_v1";
-
-function trackEvent(eventName, params = {}) {
-  try {
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, params);
-    }
-  } catch {
-    // Analytics optional
-  }
-}
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
 
-export function computeResult(answers) {
+export function computeResult(answers, questionList = QUESTIONS) {
   const rawDims = { presence: 0, warmth: 0, power: 0, expressiveness: 0 };
   const minDims = { presence: 0, warmth: 0, power: 0, expressiveness: 0 };
   const maxDims = { presence: 0, warmth: 0, power: 0, expressiveness: 0 };
@@ -32,7 +37,7 @@ export function computeResult(answers) {
     affinity[id] = 0;
   });
 
-  QUESTIONS.forEach((q, idx) => {
+  questionList.forEach((q, idx) => {
     const pickedIndex = answers[idx] ?? 0;
     const picked = q.options[pickedIndex] || q.options[0];
 
@@ -57,12 +62,11 @@ export function computeResult(answers) {
     dims[key] = Math.round(clamp(32 + normalized * 66, 30, 99));
   });
 
-  // Normalize archetype boosts by how often each archetype appears in the bank
   const maxAffinity = {};
   ARCHETYPE_ORDER.forEach((id) => {
     maxAffinity[id] = 0;
   });
-  QUESTIONS.forEach((q) => {
+  questionList.forEach((q) => {
     ARCHETYPE_ORDER.forEach((id) => {
       const best = Math.max(...q.options.map((o) => (o.boost && o.boost[id]) || 0));
       maxAffinity[id] += best;
@@ -95,13 +99,14 @@ export function computeResult(answers) {
   };
 }
 
-function buildRadarSvg(dims, accentColor = "#24574e") {
+export function buildRadarSvg(dims, accentColor = "#24574e") {
   const cx = 140;
   const cy = 140;
-  const maxR = 88;
+  const maxR = 84;
+  // All 4 axes use consistent full dimension labels + consistent "XX / 100" value formatting
   const axes = [
     { key: "presence", label: "Presence", angle: -Math.PI / 2 },
-    { key: "expressiveness", label: "Expressive", angle: 0 },
+    { key: "expressiveness", label: "Expressiveness", angle: 0 },
     { key: "power", label: "Power", angle: Math.PI / 2 },
     { key: "warmth", label: "Warmth", angle: Math.PI }
   ];
@@ -151,11 +156,11 @@ function buildRadarSvg(dims, accentColor = "#24574e") {
       const cos = Math.cos(a.angle);
       const sin = Math.sin(a.angle);
       if (Math.abs(cos) < 0.1) {
-        // Top (Presence) or Bottom (Power)
-        const ly = sin < 0 ? cy - maxR - 14 : cy + maxR + 22;
-        return `<text x="${cx}" y="${ly}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3330">${a.label} <tspan fill="${accentColor}">${val}</tspan></text>`;
+        const labelY = sin < 0 ? cy - maxR - 26 : cy + maxR + 20;
+        const valY = labelY + 16;
+        return `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3330">${a.label}</text>
+        <text x="${cx}" y="${valY}" text-anchor="middle" font-size="12" font-weight="700" fill="${accentColor}">${val} / 100</text>`;
       }
-      // Left (Warmth) or Right (Expressive) — stacked two lines with generous room
       const lx = cos > 0 ? cx + maxR + 14 : cx - maxR - 14;
       const anchor = cos > 0 ? "start" : "end";
       return `<text x="${lx}" y="${cy - 3}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="#2d3330">${a.label}</text>
@@ -163,7 +168,7 @@ function buildRadarSvg(dims, accentColor = "#24574e") {
     })
     .join("");
 
-  return `<svg viewBox="-74 -14 428 308" role="img" aria-label="4-dimension charisma radar chart">
+  return `<svg viewBox="-86 -26 462 332" role="img" aria-label="4-dimension charisma radar chart">
     ${rings}
     ${spokes}
     <polygon points="${dataPts}" fill="${accentColor}" fill-opacity="0.18" stroke="${accentColor}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -172,7 +177,7 @@ function buildRadarSvg(dims, accentColor = "#24574e") {
   </svg>`;
 }
 
-function showToast(message) {
+export function showToast(message) {
   let el = document.getElementById("mcq-toast");
   if (!el) {
     el = document.createElement("div");
@@ -190,49 +195,20 @@ function showToast(message) {
   }, 2400);
 }
 
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = text.split(" ");
-  let line = "";
-  let curY = y;
-  for (let i = 0; i < words.length; i++) {
-    const test = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, curY);
-      line = words[i];
-      curY += lineHeight;
-    } else {
-      line = test;
-    }
-  }
-  if (line) ctx.fillText(line, x, curY);
-  return curY;
-}
-
-async function downloadResultCardPng(result) {
+export async function downloadResultCardPng(result, customName = "") {
   const archetype = ARCHETYPES[result.primaryId];
+  const cleanName = sanitizeName(customName);
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1350;
   const ctx = canvas.getContext("2d");
 
-  // Warm cream magazine background
   const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
   grad.addColorStop(0, "#fdfaf4");
   grad.addColorStop(1, "#f2e8d9");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  // Outer frame card
   ctx.save();
   ctx.shadowColor = "rgba(29, 34, 32, 0.08)";
   ctx.shadowBlur = 36;
@@ -247,67 +223,53 @@ async function downloadResultCardPng(result) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Top label
   ctx.fillStyle = "#a35b1c";
   ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("MY CHARISMA QUIZ RESULT", 540, 132);
+  const topHeader = cleanName
+    ? `${cleanName.toUpperCase()}'S CHARISMA STYLE`
+    : "MY CHARISMA QUIZ RESULT";
+  ctx.fillText(topHeader, 540, 130);
 
-  // Render SVG emblem onto canvas
-  const svgString = ANIMAL_SVGS[archetype.id];
-  const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-  const svgUrl = URL.createObjectURL(svgBlob);
-  await new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      ctx.drawImage(img, 440, 160, 200, 200);
-      URL.revokeObjectURL(svgUrl);
-      resolve();
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(svgUrl);
-      resolve();
-    };
-    img.src = svgUrl;
-  });
+  // Draw vintage woodcut PNG emblem cleanly inside circular medallion frame
+  const emblemImg = await loadImageAsset(ANIMAL_IMAGES[archetype.id]);
+  if (emblemImg) {
+    drawCircularEmblem(ctx, emblemImg, 540, 266, 224);
+  }
 
-  // Title & Style
   ctx.fillStyle = "#1d2220";
-  ctx.font = '700 62px Georgia, "Palatino Linotype", serif';
+  ctx.font = '700 60px Georgia, "Palatino Linotype", serif';
   ctx.textAlign = "center";
-  ctx.fillText(archetype.name, 540, 432);
+  ctx.fillText(archetype.name, 540, 442);
 
   ctx.fillStyle = "#24574e";
-  ctx.font = "700 27px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`${archetype.styleName.toUpperCase()}  •  ${result.primaryMatch}% MATCH`, 540, 478);
+  ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`${archetype.styleName.toUpperCase()}  •  ${result.primaryMatch}% MATCH`, 540, 486);
 
-  // Tagline
   ctx.fillStyle = "#565d59";
-  ctx.font = "400 26px -apple-system, BlinkMacSystemFont, sans-serif";
-  wrapCanvasText(ctx, archetype.tagline, 540, 534, 780, 36);
+  ctx.font = "400 25px -apple-system, BlinkMacSystemFont, sans-serif";
+  wrapCanvasText(ctx, archetype.tagline, 540, 538, 780, 35);
 
-  // Trait pills
   ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
   const pillWidths = archetype.traits.map((t) => ctx.measureText(t).width + 42);
   const totalW = pillWidths.reduce((a, b) => a + b, 0) + (archetype.traits.length - 1) * 16;
   let px = 540 - totalW / 2;
   archetype.traits.forEach((trait, idx) => {
     const w = pillWidths[idx];
-    drawRoundedRect(ctx, px, 608, w, 46, 23);
+    drawRoundedRect(ctx, px, 610, w, 46, 23);
     ctx.fillStyle = "#f9ecdd";
     ctx.fill();
     ctx.fillStyle = "#8a4b15";
     ctx.textAlign = "center";
-    ctx.fillText(trait, px + w / 2, 639);
+    ctx.fillText(trait, px + w / 2, 641);
     px += w + 16;
   });
 
-  // 4-Dimension score bars
-  const barStartY = 708;
+  const barStartY = 710;
   const barX = 148;
   const barW = 784;
   DIMENSIONS.forEach((dim, i) => {
-    const y = barStartY + i * 78;
+    const y = barStartY + i * 76;
     const score = result.dims[dim.key];
     ctx.textAlign = "left";
     ctx.fillStyle = "#1d2220";
@@ -331,7 +293,6 @@ async function downloadResultCardPng(result) {
     ctx.fill();
   });
 
-  // Public-figure energy parallels callout (text-only + compliance note)
   const celebNames = (archetype.celebrityParallels || []).map((c) => c.name).join("  ·  ");
   drawRoundedRect(ctx, 148, 1004, 784, 96, 20);
   ctx.fillStyle = "#fffdf9";
@@ -353,9 +314,8 @@ async function downloadResultCardPng(result) {
   ctx.font = "400 15px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("Illustrative persona parallels only — no affiliation or endorsement implied.", 540, 1091);
 
-  // Secondary match callout
   const secondary = ARCHETYPES[result.secondaryId];
-  drawRoundedRect(ctx, 148, 1118, 784, 64, 18);
+  drawRoundedRect(ctx, 148, 1118, 784, 62, 18);
   ctx.fillStyle = "#faf7f2";
   ctx.fill();
   ctx.strokeStyle = "#e6dfd3";
@@ -364,17 +324,16 @@ async function downloadResultCardPng(result) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#565d59";
-  ctx.font = "600 23px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(
     `Secondary Style: ${secondary.name} (${secondary.styleName} · ${result.secondaryMatch}%)`,
     540,
-    1158
+    1156
   );
 
-  // Footer
-  ctx.fillStyle = "#7a817c";
-  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Take the free 2-minute test at mycharismaquiz.com", 540, 1236);
+  ctx.fillStyle = "#24574e";
+  ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("Can you guess my style? Take the free quiz at mycharismaquiz.com", 540, 1236);
 
   const link = document.createElement("a");
   link.download = `my-charisma-quiz-${archetype.slug}.png`;
@@ -382,6 +341,7 @@ async function downloadResultCardPng(result) {
   link.click();
 
   trackEvent("download_result_card", { archetype: archetype.id });
+  trackEvent("challenge_share", { channel: "png_card", archetype: archetype.id, from_invite: false });
   showToast("Result card saved as PNG!");
 }
 
@@ -406,8 +366,9 @@ function initQuizApp() {
   let hasTrackedStart = false;
   let advancingTimer = null;
   let sharedFriend = null;
+  let latestChallenge = null;
 
-  // Check shared friend result in URL (?r=panther&p=86&w=62&pw=80&e=48)
+  // Backwards-compatible support for legacy shared links (?r=panther&p=86&w=62&pw=80&e=48)
   const params = new URLSearchParams(window.location.search);
   const sharedType = params.get("r");
   if (sharedType && ARCHETYPES[sharedType]) {
@@ -425,7 +386,7 @@ function initQuizApp() {
     sharedFriend = { archetype: friendArchetype, dims: friendDims };
 
     if (friendCard) {
-      document.getElementById("friend-card-emblem").innerHTML = ANIMAL_SVGS[friendArchetype.id];
+      document.getElementById("friend-card-emblem").innerHTML = renderAnimalImgHtml(friendArchetype.id);
       document.getElementById("friend-card-title").textContent = `${friendArchetype.name} — ${friendArchetype.styleName}`;
       document.getElementById("friend-card-subtitle").textContent = friendArchetype.tagline;
       document.getElementById("friend-card-traits").innerHTML = friendArchetype.traits
@@ -512,7 +473,7 @@ function initQuizApp() {
   function selectOption(optionIdx) {
     if (!hasTrackedStart) {
       hasTrackedStart = true;
-      trackEvent("quiz_start");
+      trackEvent("quiz_start", { mode: "solo_16" });
     }
 
     answers[currentIndex] = optionIdx;
@@ -537,15 +498,17 @@ function initQuizApp() {
   }
 
   function finishQuiz() {
-    const result = computeResult(answers);
+    const result = computeResult(answers, QUESTIONS);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     } catch {
       // Ignore storage failures
     }
     trackEvent("quiz_complete", {
+      mode: "solo_16",
       archetype: result.primaryId,
-      secondary: result.secondaryId
+      secondary: result.secondaryId,
+      from_invite: Boolean(sharedFriend)
     });
     renderResult(result);
     quizShell.hidden = true;
@@ -554,11 +517,143 @@ function initQuizApp() {
     resultShell.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function wireChallengeBuilder(result, primary) {
+    const panelTitle = document.getElementById("challenge-panel-title");
+    const form = document.getElementById("challenge-create-form");
+    const nameInput = document.getElementById("challenge-name-input");
+    const shareDock = document.getElementById("challenge-share-dock");
+    const sharePreview = document.getElementById("challenge-share-preview");
+    const nativeBtn = document.getElementById("btn-share-native");
+    const copyBtn = document.getElementById("btn-copy-challenge");
+    const waLink = document.getElementById("btn-share-whatsapp");
+    const xLink = document.getElementById("btn-share-x");
+    const previewLink = document.getElementById("btn-preview-challenge");
+
+    if (panelTitle) {
+      panelTitle.textContent = `Do your friends see you as ${primary.name} too?`;
+    }
+    if (shareDock) shareDock.hidden = true;
+    latestChallenge = null;
+
+    if (!form || !nameInput) return;
+
+    try {
+      const savedName = window.localStorage.getItem("mcq_user_name_v1");
+      if (savedName && !nameInput.value) nameInput.value = savedName;
+    } catch {
+      // ignore
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const enteredName = sanitizeName(nameInput.value);
+      if (!enteredName) {
+        nameInput.focus();
+        showToast("Enter your first name so friends know whose style they're guessing!");
+        return;
+      }
+
+      try {
+        window.localStorage.setItem("mcq_user_name_v1", enteredName);
+      } catch {
+        // ignore
+      }
+
+      const picks = CHALLENGE_QUESTION_INDICES.map((qIdx) => answers[qIdx] ?? 0);
+      const cid = generateCid();
+      const url = buildChallengeUrl({
+        name: enteredName,
+        archetypeId: primary.id,
+        dims: result.dims,
+        picks,
+        cid
+      });
+      const inviteText = buildInviteCopy(enteredName, url);
+      latestChallenge = { name: enteredName, url, inviteText, cid };
+
+      trackEvent("challenge_create", {
+        source_mode: "solo_16",
+        archetype: primary.id,
+        cid
+      });
+
+      if (sharePreview) {
+        sharePreview.innerHTML = `<strong>Ready to send:</strong> ${escapeHtml(inviteText)}`;
+      }
+      if (waLink) {
+        waLink.href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+        waLink.onclick = () => {
+          trackEvent("challenge_share", { channel: "whatsapp", archetype: primary.id, cid, from_invite: false });
+          trackEvent("share_result_link", { archetype: primary.id, channel: "whatsapp" });
+        };
+      }
+      if (xLink) {
+        xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(inviteText)}`;
+        xLink.onclick = () => {
+          trackEvent("challenge_share", { channel: "x", archetype: primary.id, cid, from_invite: false });
+          trackEvent("share_result_link", { archetype: primary.id, channel: "x" });
+        };
+      }
+      if (previewLink) {
+        previewLink.href = url;
+      }
+
+      const supportsNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+      if (nativeBtn) {
+        nativeBtn.hidden = !supportsNativeShare;
+        nativeBtn.onclick = async () => {
+          try {
+            await navigator.share({
+              title: `Can you guess ${enteredName}'s Charisma Animal?`,
+              text: buildInviteCopy(enteredName, "").trim(),
+              url
+            });
+            trackEvent("challenge_share", { channel: "native", archetype: primary.id, cid, from_invite: false });
+            trackEvent("share_result_link", { archetype: primary.id, channel: "native" });
+          } catch {
+            // User dismissed native share sheet
+          }
+        };
+      }
+
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(inviteText);
+              showToast("Invite & challenge link copied! Send it to a friend.");
+            } else {
+              window.prompt("Copy your friend challenge invite:", inviteText);
+            }
+          } catch {
+            window.prompt("Copy your friend challenge invite:", inviteText);
+          }
+          trackEvent("challenge_share", { channel: "copy", archetype: primary.id, cid, from_invite: false });
+          trackEvent("share_result_link", { archetype: primary.id, channel: "copy" });
+        };
+      }
+
+      if (shareDock) shareDock.hidden = false;
+
+      // Auto-copy invite immediately on creation to minimize friction
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(inviteText);
+          showToast("Challenge link created & copied! Paste it in a chat or tap Share.");
+        } else {
+          showToast("Challenge link ready! Pick a share option below.");
+        }
+      } catch {
+        showToast("Challenge link ready! Tap Copy or Share below.");
+      }
+    };
+  }
+
   function renderResult(result) {
     const primary = ARCHETYPES[result.primaryId];
     const secondary = ARCHETYPES[result.secondaryId];
 
-    document.getElementById("result-emblem").innerHTML = ANIMAL_SVGS[primary.id];
+    document.getElementById("result-emblem").innerHTML = renderAnimalImgHtml(primary.id);
     document.getElementById("result-kicker").textContent = `Your Charisma Style · ${result.primaryMatch}% Match`;
     document.getElementById("result-title").textContent = `${primary.name} — ${primary.styleName}`;
     document.getElementById("result-subtitle").textContent = primary.tagline;
@@ -566,6 +661,14 @@ function initQuizApp() {
     document.getElementById("result-traits").innerHTML = primary.traits
       .map((t) => `<span class="trait-chip">${t}</span>`)
       .join("");
+
+    // Inline celebrity energy parallels right on screen 1 of result hero
+    const celebStrip = document.getElementById("result-celeb-strip");
+    if (celebStrip && primary.celebrityParallels) {
+      const names = primary.celebrityParallels.map((c) => c.name).join(" · ");
+      celebStrip.innerHTML = `<strong>Energy Parallels:</strong> ${escapeHtml(names)}`;
+      celebStrip.hidden = false;
+    }
 
     document.getElementById("result-radar").innerHTML = buildRadarSvg(result.dims, primary.accent);
 
@@ -600,7 +703,6 @@ function initQuizApp() {
         <p class="celebrity-disclaimer">${CELEBRITY_DISCLAIMER}</p>`;
     }
 
-    // Optional friend comparison box when arriving from a shared link
     let compareEl = document.getElementById("result-friend-compare");
     if (!compareEl) {
       compareEl = document.createElement("div");
@@ -611,11 +713,8 @@ function initQuizApp() {
     }
     if (sharedFriend) {
       const f = sharedFriend.archetype;
-      if (f.id === primary.id) {
-        compareEl.innerHTML = `<strong>Friend Comparison:</strong> You and your friend are a twin match—both <strong>${primary.name} (${primary.styleName})</strong>! You share the same natural wavelength in rooms.`;
-      } else {
-        compareEl.innerHTML = `<strong>Friend Comparison:</strong> You scored <strong>${primary.name} (${primary.styleName})</strong> while your friend scored <strong>${f.name} (${f.styleName})</strong>—a complementary duo that balances each other's social energy.`;
-      }
+      const duo = getDuoChemistry(f.id, primary.id);
+      compareEl.innerHTML = `<strong>Duo Chemistry (${duo.chemistry}% Match): ${escapeHtml(duo.title)}</strong> — You scored <strong>${primary.name}</strong> &amp; your friend scored <strong>${f.name}</strong>. ${escapeHtml(duo.summary)}`;
       compareEl.hidden = false;
     } else {
       compareEl.hidden = true;
@@ -642,37 +741,29 @@ function initQuizApp() {
       deepDesc.textContent = `Explore how ${primary.name} shines in meetings, networking, and relationships—plus how you compare with the other 5 charisma styles.`;
     }
 
+    wireChallengeBuilder(result, primary);
+
     const downloadBtn = document.getElementById("btn-download-card");
-    const copyBtn = document.getElementById("btn-copy-link");
     const retakeBtn = document.getElementById("btn-retake-quiz");
 
-    downloadBtn.onclick = () => downloadResultCardPng(result);
+    if (downloadBtn) {
+      downloadBtn.onclick = () => {
+        const nameInput = document.getElementById("challenge-name-input");
+        const nm = (latestChallenge && latestChallenge.name) || (nameInput ? nameInput.value : "");
+        downloadResultCardPng(result, nm);
+      };
+    }
 
-    copyBtn.onclick = async () => {
-      const d = result.dims;
-      const shareUrl = `${window.location.origin}/?r=${primary.id}&p=${d.presence}&w=${d.warmth}&pw=${d.power}&e=${d.expressiveness}`;
-      const shareText = `I got ${primary.name} (${primary.styleName}) on My Charisma Quiz! Take the free 2-minute test to compare: ${shareUrl}`;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast("Share link copied! Send it to a friend to compare.");
-        } else {
-          window.prompt("Copy your share link:", shareText);
-        }
-      } catch {
-        window.prompt("Copy your share link:", shareUrl);
-      }
-      trackEvent("share_result_link", { archetype: primary.id });
-    };
-
-    retakeBtn.onclick = () => {
-      answers.fill(null);
-      currentIndex = 0;
-      resultShell.hidden = true;
-      quizShell.hidden = false;
-      renderQuestion();
-      quizShell.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
+    if (retakeBtn) {
+      retakeBtn.onclick = () => {
+        answers.fill(null);
+        currentIndex = 0;
+        resultShell.hidden = true;
+        quizShell.hidden = false;
+        renderQuestion();
+        quizShell.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    }
   }
 
   backBtn.addEventListener("click", () => {
@@ -683,7 +774,6 @@ function initQuizApp() {
     }
   });
 
-  // Wire header "Take Quiz" CTA so it works from Friend Card, Result View, or scrolled down
   const navCta = document.querySelector('.nav-cta[href="#quiz-stage"]');
   if (navCta) {
     navCta.addEventListener("click", (e) => {
@@ -709,7 +799,6 @@ function initQuizApp() {
     });
   }
 
-  // Keyboard shortcuts 1-4 for fast desktop completion
   document.addEventListener("keydown", (e) => {
     if (quizShell.hidden) return;
     if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;

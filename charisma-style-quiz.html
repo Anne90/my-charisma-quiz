@@ -157,7 +157,7 @@
           <div class="eyebrow-row">
             <span class="pill pill-accent">6 Charisma Styles</span>
             <span class="pill pill-teal">Free · No Email Gate</span>
-            <span class="pill">Primary + Secondary Match</span>
+            <span class="pill pill-hide-mobile">Primary + Secondary Match</span>
           </div>
           <h1>Charisma Style Quiz: Find Which of the 6 Styles Fits You</h1>
           <p class="hero-sub">Not sure whether your natural pull is <strong>Quiet Magnetism, Quick-Witted Charm, Commanding Authority, Radiant Warmth, Playful Connector, or Expressive Visionary</strong>? Take this free 2-minute charisma style quiz (16 real-life scenarios, zero signup) to pinpoint your primary &amp; secondary style blend and 4-dimension radar score.</p>
@@ -228,13 +228,35 @@
                 <h2 id="result-title" class="result-title">The Panther — Quiet Magnetism</h2>
                 <p id="result-subtitle" class="result-subtitle"></p>
                 <div id="result-traits" class="trait-chips"></div>
+                <div id="result-celeb-strip" class="result-celeb-strip" hidden></div>
               </div>
             </div>
 
-            <div class="result-actions">
-              <button id="btn-download-card" type="button" class="btn-primary">Download Result Card (PNG)</button>
-              <button id="btn-copy-link" type="button" class="btn-secondary">Copy Share Link to Compare</button>
-              <button id="btn-retake-quiz" type="button" class="btn-ghost">Retake Quiz</button>
+            <div class="result-challenge-panel" id="challenge-panel">
+              <div class="challenge-panel-head">
+                <span class="challenge-panel-kicker">✦ 30-Second Friend Challenge</span>
+              </div>
+              <h3 id="challenge-panel-title" class="challenge-panel-title">Do your friends see your real charisma style too?</h3>
+              <p class="challenge-panel-desc">Enter your first name to create a spoiler-free 6-question vibe check—friends guess your style first, then unlock your duo chemistry.</p>
+              <form id="challenge-create-form" class="challenge-form-row">
+                <input id="challenge-name-input" class="challenge-name-input" type="text" maxlength="20" placeholder="Your first name (e.g. Alex)" aria-label="Your first name for your friend challenge link" autocomplete="given-name">
+                <button id="btn-create-challenge" type="submit" class="btn-primary">Make Friends Guess My Style →</button>
+              </form>
+              <div id="challenge-share-dock" class="challenge-share-dock" hidden>
+                <div id="challenge-share-preview" class="challenge-share-preview"></div>
+                <div class="challenge-share-btns">
+                  <button id="btn-share-native" type="button" class="btn-share-chip is-primary" hidden>Share Invite…</button>
+                  <button id="btn-copy-challenge" type="button" class="btn-share-chip is-primary">Copy Invite &amp; Link</button>
+                  <a id="btn-share-whatsapp" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  <a id="btn-share-x" class="btn-share-chip" href="#" target="_blank" rel="noopener noreferrer">Post on X</a>
+                  <a id="btn-preview-challenge" class="btn-share-chip" href="/challenge" target="_blank" rel="noopener noreferrer">Preview Challenge</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-secondary-actions">
+              <button id="btn-download-card" type="button" class="btn-secondary">Download Result Card (PNG)</button>
+              <button id="btn-retake-quiz" type="button" class="btn-text-link">Retake Quiz</button>
             </div>
 
             <div class="result-grid">
